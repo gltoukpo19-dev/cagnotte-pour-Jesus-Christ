@@ -301,7 +301,7 @@ curl https://jeu.votre-domaine.com/api/health
 
 ## 4. CHECKLIST DE MISE EN LIGNE
 
-- [ ] 5 tables créées sur la base de production
+- [ ] 5 tables visibles dans Neon après le premier `/api/health` (création automatique)
 - [ ] Variables `DATABASE_URL`, `ADMIN_PIN`, `ADMIN_SECRET` présentes sur Vercel
 - [ ] `.env` absent du dépôt GitHub
 - [ ] Build Vercel vert

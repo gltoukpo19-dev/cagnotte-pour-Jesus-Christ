@@ -1,6 +1,7 @@
 import { count } from "drizzle-orm";
 import { db } from "@/db";
 import { participants, questions, settings } from "@/db/schema";
+import { ensureTables } from "./bootstrap";
 import { RULES } from "./constants";
 import { bankQuestions } from "./questions";
 

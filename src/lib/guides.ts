@@ -393,7 +393,7 @@ export const deployTab: GuideTab = {
   checklist: {
     title: "Checklist de mise en ligne (10 contrôles)",
     items: [
-      "Tables créées sur la base de production (5 tables visibles).",
+      "5 tables visibles dans Neon après le premier /api/health (création automatique).",
       "Variables DATABASE_URL, ADMIN_PIN et ADMIN_SECRET présentes sur Vercel.",
       ".env absent du dépôt GitHub.",
       "Build Vercel vert, sans avertissement bloquant.",
