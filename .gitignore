@@ -1,0 +1,33 @@
+# Dépendances
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Secrets : ne jamais publier ces fichiers
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+
+# Base locale et journaux
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Divers système / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tsbuildinfo
+coverage/

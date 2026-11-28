@@ -1,0 +1,7 @@
+/* ÉQUIPE */
+Auteur & concepteur : Guy Landry Toukpo
+Jeu : Vino-Esvi — « Combien puis-je remporter pour Jésus Christ ? »
+
+/* SITE */
+Technologies : Next.js, PostgreSQL, Drizzle ORM, Tailwind CSS
+Langue : Français
