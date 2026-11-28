@@ -9,6 +9,22 @@ import { ensureSeeded } from "@/lib/seed";
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+
+  if (process.env.NODE_ENV === "production") {
+    if (!process.env.ADMIN_SECRET || process.env.ADMIN_SECRET.length < 16) {
+      console.error(
+        "[vino-esvi] SÉCURITÉ : ADMIN_SECRET absent ou trop court en production — " +
+          "définissez une valeur aléatoire longue (openssl rand -hex 32).",
+      );
+    }
+    if (!process.env.ADMIN_PIN || process.env.ADMIN_PIN === "gloire2026") {
+      console.error(
+        "[vino-esvi] SÉCURITÉ : ADMIN_PIN est absent ou égal à la valeur par défaut — " +
+          "changez-le impérativement en production.",
+      );
+    }
+  }
+
   try {
     await ensureTables();
     await ensureSeeded();

@@ -37,9 +37,10 @@ export default async function AdminDashboardLayout({
           <form action={logoutAction}>
             <button
               type="submit"
+              title="Supprime la session : le code sera redemandé à la prochaine visite"
               className="rounded-full border border-rose-400/40 bg-rose-500/15 px-3 py-1.5 text-[0.7rem] font-bold text-rose-100 transition hover:bg-rose-500/25"
             >
-              Déconnexion
+              🔒 Verrouiller
             </button>
           </form>
         </div>

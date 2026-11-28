@@ -25,6 +25,11 @@ export default async function AdminLoginPage() {
             Cet espace est strictement réservé à l&apos;administrateur du jeu. Les
             participants entrent uniquement par leur lien WhatsApp personnel.
           </p>
+          <p className="mt-2 rounded-lg border border-gold-400/20 bg-night-950/50 px-3 py-2 text-[0.66rem] leading-relaxed text-gold-200/55">
+            ℹ️ Après une connexion réussie, une session signée de 12 h est créée :
+            rouvrir /admin ne redemandera pas le code pendant cette période. Le
+            bouton « Verrouiller » supprime la session immédiatement.
+          </p>
         </div>
         <div className="divider-gold my-5" />
         <LoginForm />

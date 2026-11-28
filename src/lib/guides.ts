@@ -502,6 +502,16 @@ export const troubleshooting: {
     fix: "Redéployer (Deployments → Redeploy) puis réessayer.",
   },
   {
+    problem: "/admin s'ouvre sans demander le code",
+    cause: "Session signée encore valide (cookie de 12 h encore présent dans ce navigateur).",
+    fix: "C'est normal. Pour forcer la saisie du code : bouton « Verrouiller », navigation privée, autre navigateur, ou attendre 12 h. Vérifiez toutefois que ADMIN_PIN n'est plus la valeur par défaut en production.",
+  },
+  {
+    problem: "Peut-on forcer le code à chaque visite ?",
+    cause: "La session dure 12 h par défaut (constante ADMIN_SESSION_MS dans src/lib/admin-auth.ts).",
+    fix: "Oui : réduisez ADMIN_SESSION_MS (ex. 0 = session navigateur uniquement) puis redéployez. Le bouton « Verrouiller » reste disponible à tout moment.",
+  },
+  {
     problem: "« Lien de jeu non reconnu »",
     cause: "Lien tronqué par WhatsApp, jeton régénéré, participant supprimé ou campagne clôturée.",
     fix: "Vérifier la fiche du participant, régénérer un lien si nécessaire, contrôler la date de fin.",

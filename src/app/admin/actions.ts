@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { participants, questions, settings } from "@/db/schema";
 import {
   ADMIN_COOKIE,
+  ADMIN_SESSION_MS,
   buildSessionValue,
   checkPin,
   isAdminAuthenticated,
@@ -46,7 +47,7 @@ export async function loginAction(
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 12,
+    maxAge: Math.floor(ADMIN_SESSION_MS / 1000),
   });
   redirect("/admin");
 }

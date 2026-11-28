@@ -321,6 +321,7 @@ curl https://jeu.votre-domaine.com/api/health
 | Build : « DATABASE_URL is required » | variable absente sur Vercel | ajouter `DATABASE_URL` (Production + Preview) puis redéployer |
 | Erreur 500 : `relation "participants" does not exist` | tables non créées en production | `DATABASE_URL="…prod…" npx drizzle-kit push` |
 | `/admin` redirige sans cesse | cookie refusé (HTTP) ou `ADMIN_SECRET` changé | utiliser HTTPS et redéployer après changement |
+| `/admin` s'ouvre **sans** demander le code | session signée de 12 h encore valide dans ce navigateur — c'est normal | « Verrouiller » (déconnexion), navigation privée, ou attendre l'expiration (voir le bandeau « Session jusqu'à… »). Réduire `ADMIN_SESSION_MS` dans `src/lib/admin-auth.ts` pour des sessions plus courtes |
 | Code administrateur refusé | `ADMIN_PIN` modifié sans redéploiement | Vercel → Redeploy |
 | « Lien de jeu non reconnu » | lien tronqué, jeton régénéré, campagne clôturée | vérifier la fiche, régénérer le lien, contrôler la date de fin |
 | Participant bloqué | 12 essais épuisés | remettre ses essais ou lancer une nouvelle campagne |
@@ -383,3 +384,31 @@ serveur ; le navigateur ne reçoit jamais la bonne réponse avant validation.
 > Citation : « Que tout ce qui respire loue l'Éternel ! » — Psaume 150:6
 
 © Vino-Esvi — Vie Nouvelle, Espérance Vivante. Tous droits réservés.
+
+---
+
+## 9. Session administrateur — pourquoi le code n'est pas redemandé ?
+
+**Oui, c'est normal.** Après une saisie correcte du code, le serveur pose un
+cookie de session **signé (HMAC)** valable **12 heures** dans votre navigateur.
+Pendant cette période, rouvrir `/admin` (ou `/admin/login`) ne redemande pas
+le code. Vérifié en conditions réelles :
+
+| Situation | Résultat |
+| --- | --- |
+| Sans cookie | redirection vers `/admin/login` (le code est demandé) |
+| Cookie valide | accès direct au tableau de bord, bandeau « Session jusqu'à… » |
+| Cookie de plus de 12 h | refusé côté serveur → code redemandé (expiration vérifiée par la signature) |
+| Cookie modifié/falsifié | refusé (HMAC invalide) |
+
+Pour forcer la saisie du code : bouton **« Verrouiller »** (supprime la session),
+navigation privée, autre navigateur, ou attendre l'expiration.
+Pour des sessions plus courtes : réduire `ADMIN_SESSION_MS` dans
+`src/lib/admin-auth.ts` puis redéployer.
+
+**⚠️ Important en production** : définissez `ADMIN_PIN` (code long et unique) et
+`ADMIN_SECRET` (chaîne aléatoire, `openssl rand -hex 32`). Sans `ADMIN_SECRET`,
+la clé de signature dérive du code PIN : avec les valeurs par défaut connues,
+une session pourrait être forgée sans voir le formulaire. Le serveur affiche
+un avertissement rouge dans ses logs au démarrage si ces variables manquent
+en production.
