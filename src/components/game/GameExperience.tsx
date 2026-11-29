@@ -284,7 +284,15 @@ export function GameExperience({
           </div>
         </div>
         <div className="flex flex-1 flex-col items-end gap-1">
-          <AttemptsStrip used={state.attempts.used} limit={state.attempts.limit} />
+          <div className="flex flex-wrap items-center gap-2">
+            <AttemptsStrip used={state.attempts.used} limit={state.attempts.limit} />
+            <span
+              className="chip !border-gold-300/50 !bg-gold-400/15"
+              title={`Meilleur montant de vos essais (brut : ${formatFcfa(state.participant.bestAmountRaw)}). Ajustement : −50 % à ${state.attempts.limit} essais, −15 % sous 6 essais.`}
+            >
+              🏆 Meilleur {formatFcfa(state.participant.bestAmount)}
+            </span>
+          </div>
           <p className="text-[0.6rem] text-gold-200/50">
             {state.campaign.label}
           </p>

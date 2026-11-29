@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { gameQuestions, games, participants, questions } from "@/db/schema";
 import { CampaignForm, ConfirmButton, CreateParticipantForm, LinkActions } from "@/components/admin/forms";
 import { newCampaignAction, resetParticipantAction } from "../actions";
-import { AMOUNT_GROUPS, RULES, findGroup } from "@/lib/constants";
+import { AMOUNT_GROUPS, RULES, applyBestAdjustment, findGroup } from "@/lib/constants";
 import {
   formatDate,
   formatDateTime,
@@ -267,13 +267,15 @@ export default async function AdminDashboardPage({
           </form>
         </div>
         <div className="scroll-area overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-xs">
+          <table className="w-full min-w-[1150px] text-left text-xs">
             <thead className="bg-night-950/70 text-[0.56rem] uppercase tracking-[0.12em] text-gold-200/55">
               <tr>
                 <th className="px-4 py-2.5">Participant</th>
                 <th className="px-4 py-2.5">Lien WhatsApp</th>
                 <th className="px-4 py-2.5">Groupes choisis</th>
                 <th className="px-4 py-2.5">Essais</th>
+                <th className="px-4 py-2.5">Cumulé</th>
+                <th className="px-4 py-2.5">Meilleur</th>
                 <th className="px-4 py-2.5">Dernière partie</th>
                 <th className="px-4 py-2.5">Actions</th>
               </tr>
@@ -281,7 +283,7 @@ export default async function AdminDashboardPage({
             <tbody>
               {participantRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gold-200/50">
+                  <td colSpan={8} className="px-4 py-8 text-center text-gold-200/50">
                     Aucun participant enregistré pour le moment.
                   </td>
                 </tr>
@@ -358,6 +360,40 @@ export default async function AdminDashboardPage({
                           essai(s) restant(s)
                         </p>
                       )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {(() => {
+                        const playerGames = gamesByParticipant.get(participant.id) ?? [];
+                        const cumul = playerGames.reduce((sum, g) => sum + g.pot, 0);
+                        return (
+                          <p className="font-semibold text-gold-100">
+                            {playerGames.length ? formatFcfa(cumul) : "—"}
+                          </p>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-4 py-3">
+                      {(() => {
+                        const playerGames = gamesByParticipant.get(participant.id) ?? [];
+                        const raw = playerGames.reduce((max, g) => Math.max(max, g.pot), 0);
+                        const adjusted = applyBestAdjustment(
+                          raw,
+                          participant.attemptsUsed,
+                          settings.attemptsLimit,
+                        );
+                        return (
+                          <div>
+                            <p className="font-semibold text-gold-100">
+                              {raw > 0 ? formatFcfa(adjusted) : "—"}
+                            </p>
+                            {raw > 0 && adjusted !== raw && (
+                              <p className="text-[0.6rem] text-amber-200/80">
+                                (brut {formatFcfa(raw)} · ajusté)
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="px-4 py-3">
                       {lastGame ? (

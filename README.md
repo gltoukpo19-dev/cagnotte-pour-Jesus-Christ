@@ -119,6 +119,8 @@ Tableau de bord → **« Ouvrir de nouvelles parties »** → **« Remettre les 
 | Grâce | 7 bonnes réponses consécutives = 2 erreurs sans perte |
 | Questions bonus | **5 questions bonus incluses d'office** dans chaque partie (25→30, 50→55, 75→80, 100→105) |
 | Difficulté progressive | Par groupe : essai 1 = fondation (niveau « moyenne »), essai 2 = approfondi (« profonde »), essai 3 = exigeant (« exigeante ») |
+| Meilleur montant | Affiché après le nombre d'essais (participant) et à côté du cumulé (admin). **Ajustements : −50 % si 12 essais atteints, −15 % si moins de 6 essais** |
+| Migration niveau 1 | Au démarrage, les cagnottes des parties de niveau 1 (1ᵉʳ essai du groupe, écoulées ou en cours) sont recalculées selon la règle en vigueur (jamais au-dessus du montant initial) |
 | Chrono | 25 secondes par question |
 | Pause | Proposée toutes les 5 questions, 30 minutes maximum |
 | Essais | 12 essais ; épuisés ⇒ blocage 40 jours |

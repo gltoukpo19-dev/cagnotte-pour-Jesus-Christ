@@ -464,6 +464,8 @@ export const localTab: GuideTab = {
         "7 bonnes réponses consécutives : 2 grâces offertes.",
         "3 essais dans un groupe : les autres groupes sont verrouillés.",
         "Difficulté progressive : essai 1 du groupe → questions « moyenne », essai 2 → « profonde », essai 3 → « exigeante » (vérifiable dans le niveau des questions servies).",
+        "Meilleur montant : affiché à côté du nombre d'essais (participant) et à côté du cumulé (admin). −50 % à 12 essais, −15 % sous 6 essais.",
+        "Migration : au démarrage, les cagnottes des parties de niveau 1 (1er essai du groupe, écoulées ou en cours) sont recalculées selon la règle en vigueur.",
         "12 essais : message de blocage de 40 jours.",
         "Fin de campagne : mettre une date passée dans /admin puis retenter une partie.",
       ],

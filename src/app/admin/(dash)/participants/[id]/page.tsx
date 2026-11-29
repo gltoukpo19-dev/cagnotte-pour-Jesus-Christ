@@ -10,7 +10,7 @@ import {
   regenerateTokenAction,
   resetParticipantAction,
 } from "../../../actions";
-import { RULES, findGroup } from "@/lib/constants";
+import { RULES, applyBestAdjustment, findGroup } from "@/lib/constants";
 import { formatDate, formatDateTime, formatFcfa } from "@/lib/format";
 import { getGroupProgress, loadSettings } from "@/lib/game-engine";
 
@@ -104,13 +104,39 @@ export default async function ParticipantDetailPage({
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-xl border border-gold-400/25 bg-night-950/50 px-3 py-2">
               <p className="text-[0.55rem] uppercase tracking-[0.12em] text-gold-200/55">
                 Essais
               </p>
               <p className="font-display text-lg text-gold-100">
                 {participant.attemptsUsed}/{settings.attemptsLimit}
+              </p>
+            </div>
+            <div className="rounded-xl border border-gold-400/25 bg-night-950/50 px-3 py-2">
+              <p className="text-[0.55rem] uppercase tracking-[0.12em] text-gold-200/55">
+                Cumulé
+              </p>
+              <p className="font-display text-lg text-gold-100">
+                {formatFcfa(playerGames.reduce((sum, g) => sum + g.pot, 0))}
+              </p>
+            </div>
+            <div className="rounded-xl border border-gold-400/25 bg-night-950/50 px-3 py-2">
+              <p className="text-[0.55rem] uppercase tracking-[0.12em] text-gold-200/55">
+                Meilleur (ajusté)
+              </p>
+              <p className="font-display text-lg text-gold-100">
+                {formatFcfa(
+                  applyBestAdjustment(
+                    playerGames.reduce((max, g) => Math.max(max, g.pot), 0),
+                    participant.attemptsUsed,
+                    settings.attemptsLimit,
+                  ),
+                )}
+              </p>
+              <p className="text-[0.58rem] text-gold-200/45">
+                brut{" "}
+                {formatFcfa(playerGames.reduce((max, g) => Math.max(max, g.pot), 0))}
               </p>
             </div>
             <div className="rounded-xl border border-gold-400/25 bg-night-950/50 px-3 py-2">

@@ -16,10 +16,12 @@ import {
   DIFFICULTY_BY_ATTEMPT,
   GROUP_AMOUNTS,
   RULES,
+  applyBestAdjustment,
   difficultyLabel,
   findGroup,
   type GroupProgress,
 } from "./constants";
+import { getRawBestPot } from "./migrate";
 import { QUESTION_CATEGORY_LABELS } from "./questions";
 import { ensureSeeded } from "./seed";
 
@@ -85,6 +87,10 @@ export type ParticipantView = {
   whatsapp: string;
   token: string;
   attemptsUsed: number;
+  /** Meilleur montant des essais, ajusté (−50 % à 12 essais, −15 % sous 6). */
+  bestAmount: number;
+  /** Meilleur montant brut avant ajustement. */
+  bestAmountRaw: number;
 };
 
 export type PlayState = {
@@ -181,7 +187,11 @@ function gameToView(game: Game): GameView {
   };
 }
 
-function participantToView(participant: Participant): ParticipantView {
+async function participantToView(
+  participant: Participant,
+  limit: number,
+): Promise<ParticipantView> {
+  const rawBest = await getRawBestPot(participant.id);
   return {
     id: participant.id,
     firstName: participant.firstName,
@@ -189,6 +199,8 @@ function participantToView(participant: Participant): ParticipantView {
     whatsapp: participant.whatsapp,
     token: participant.token,
     attemptsUsed: participant.attemptsUsed,
+    bestAmountRaw: rawBest,
+    bestAmount: applyBestAdjustment(rawBest, participant.attemptsUsed, limit),
   };
 }
 
@@ -531,7 +543,7 @@ export async function getPlayState(token: string): Promise<PlayState> {
   }
 
   return {
-    participant: participantToView(participant),
+    participant: await participantToView(participant, limit),
     campaign: {
       label: setting.campaignLabel,
       endsAt: campaignEndsAt ? campaignEndsAt.toISOString() : null,
@@ -686,7 +698,10 @@ async function getPlayStateWith(
     progress.find((group) => group.amount === game.groupAmount)?.attempts ?? 1,
   );
   return {
-    participant: participantToView(participant),
+    participant: await participantToView(
+      participant,
+      setting.attemptsLimit || RULES.maxAttempts,
+    ),
     campaign: {
       label: setting.campaignLabel,
       endsAt: campaignEndsAt ? campaignEndsAt.toISOString() : null,

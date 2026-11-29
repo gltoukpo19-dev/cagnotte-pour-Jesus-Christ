@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { participants, questions, settings } from "@/db/schema";
 import { ensureTables } from "./bootstrap";
 import { RULES } from "./constants";
+import { migrateNiveauOnePots } from "./migrate";
 import { bankQuestions } from "./questions";
 
 /** Jeton de démonstration : permet de tester le jeu immédiatement. */
@@ -11,6 +12,19 @@ export const DEMO_TOKEN = "demo-vino-esvi-2026";
 let seedPromise: Promise<void> | null = null;
 
 async function runSeed(): Promise<void> {
+  // Auto-initialisation du schéma : fonctionne même sur une base vide
+  // (Neon/Supabase neuf) sans exécuter drizzle-kit push au préalable.
+  await ensureTables();
+  // Nouvelle mise à jour en vigueur : recalcule les cagnottes du niveau 1
+  // (1er essai de chaque groupe), parties écoulées comme en cours.
+  try {
+    const migrated = await migrateNiveauOnePots();
+    if (migrated > 0) {
+      console.log(`[vino-esvi] migration niveau 1 : ${migrated} partie(s) recalculée(s)`);
+    }
+  } catch (error) {
+    console.error("[vino-esvi] migration niveau 1 différée :", error);
+  }
   const endsAt = new Date(Date.now() + 45 * 86_400_000);
   await db
     .insert(settings)

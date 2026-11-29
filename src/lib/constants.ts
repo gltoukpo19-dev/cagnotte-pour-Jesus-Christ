@@ -112,6 +112,22 @@ export function difficultyLabel(attemptInGroup: number): string {
   return "Niveau 3 · exigeant";
 }
 
+/**
+ * Ajuste le meilleur montant affiché selon le nombre d'essais consommés :
+ * - 12 essais atteints (tous épuisés) → −50 %
+ * - moins de 6 essais → −15 %
+ * - sinon → inchangé
+ */
+export function applyBestAdjustment(
+  best: number,
+  attemptsUsed: number,
+  limit: number,
+): number {
+  if (attemptsUsed >= limit) return Math.floor(best * 0.5);
+  if (attemptsUsed < 6) return Math.floor(best * 0.85);
+  return best;
+}
+
 /** Auteur du jeu Vino-Esvi. */
 export const AUTHOR = {
   fullName: "Guy Landry Toukpo",
