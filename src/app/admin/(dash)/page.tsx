@@ -222,7 +222,7 @@ export default async function AdminDashboardPage({
                   <span className="text-lg">{group.emoji}</span>
                 </div>
                 <p className="text-[0.6rem] uppercase tracking-[0.16em] text-white/75">
-                  {group.questions} questions
+                  {group.total} questions ({group.questions} + 5 bonus)
                 </p>
               </div>
               <div className="space-y-1.5 px-4 py-3 text-[0.7rem] text-gold-100/70">

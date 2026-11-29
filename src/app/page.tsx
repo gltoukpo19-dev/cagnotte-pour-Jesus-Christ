@@ -190,7 +190,7 @@ export default function HomePage() {
                     {group.emoji}
                   </span>
                   <span className="rounded-full bg-black/25 px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.15em]">
-                    {group.questions} questions
+                    {group.total} questions ({group.questions} + 5 bonus)
                   </span>
                 </div>
                 <p className="mt-5 font-display text-3xl leading-none">

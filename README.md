@@ -100,7 +100,7 @@ Tableau de bord → **« Ouvrir de nouvelles parties »** → **« Remettre les 
 - **Ajouter** : catégorie, référence biblique, question, 4 propositions, bonne réponse,
   explication, URL d'image facultative.
 - Une question servie ne revient jamais pour le même participant ; les propositions sont
-  mélangées à chaque partie. Garder ≥ 100 questions actives pour les gros joueurs.
+  mélangées à chaque partie. Garder ≥ 105 questions actives pour les gros joueurs (100 + 5 bonus).
 
 ### Étape 10 — Routine et sécurité
 - Chaque jour : vérifier les parties en cours et les blocages.
@@ -113,11 +113,12 @@ Tableau de bord → **« Ouvrir de nouvelles parties »** → **« Remettre les 
 ### Règles à rappeler aux participants
 | Règle | Valeur |
 | --- | --- |
-| Groupes | 25 000 / 50 000 / 75 000 / 100 000 FCFA → 25 / 50 / 75 / 100 questions |
+| Groupes | 25 000 / 50 000 / 75 000 / 100 000 FCFA → **30 / 55 / 80 / 105 questions** (base + 5 bonus) |
 | Changement de groupe | Libre, puis verrouillé après 3 essais dans un groupe |
 | Bonne / mauvaise réponse | **stable** (jamais augmentée) / −1 000 F |
 | Grâce | 7 bonnes réponses consécutives = 2 erreurs sans perte |
-| Encouragement | Chaque erreur ajoute 5 questions (max 25 par partie) |
+| Questions bonus | **5 questions bonus incluses d'office** dans chaque partie (25→30, 50→55, 75→80, 100→105) |
+| Difficulté progressive | Par groupe : essai 1 = fondation (niveau « moyenne »), essai 2 = approfondi (« profonde »), essai 3 = exigeant (« exigeante ») |
 | Chrono | 25 secondes par question |
 | Pause | Proposée toutes les 5 questions, 30 minutes maximum |
 | Essais | 12 essais ; épuisés ⇒ blocage 40 jours |

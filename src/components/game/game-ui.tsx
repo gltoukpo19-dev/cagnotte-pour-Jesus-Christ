@@ -141,7 +141,7 @@ export function GroupColumn({
             {group.emoji}
           </span>
           <span className="rounded-full bg-black/30 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.12em]">
-            {group.questions} questions
+            {group.total} questions ({group.questions} + 5 bonus)
           </span>
         </div>
         <p className="mt-4 font-display text-2xl leading-none">{group.short}</p>

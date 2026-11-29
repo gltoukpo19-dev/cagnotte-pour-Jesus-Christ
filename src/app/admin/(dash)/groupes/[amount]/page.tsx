@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { gameQuestions, games, participants, questions } from "@/db/schema";
-import { GROUP_AMOUNTS, RULES, findGroup } from "@/lib/constants";
+import { GROUP_AMOUNTS, RULES, difficultyLabel, findGroup } from "@/lib/constants";
 import { formatDateTime, formatFcfa } from "@/lib/format";
 import { loadSettings } from "@/lib/game-engine";
 
@@ -57,6 +57,26 @@ export default async function AdminGroupPage({
   const totalWrong = gameRows.reduce((sum, row) => sum + row.game.wrongCount, 0);
   const uniquePlayers = new Set(gameRows.map((row) => row.participant.id));
 
+  // Numéro d'essai (1, 2, 3) par participant dans ce groupe, du plus ancien
+  // au plus récent — la difficulté des questions augmente avec ce numéro.
+  const attemptNumberByGame = new Map<number, number>();
+  {
+    const byParticipant = new Map<number, typeof gameRows>();
+    for (const row of gameRows) {
+      const list = byParticipant.get(row.participant.id) ?? [];
+      list.push(row);
+      byParticipant.set(row.participant.id, list);
+    }
+    for (const list of byParticipant.values()) {
+      [...list]
+        .sort(
+          (a, b) =>
+            new Date(a.game.startedAt).getTime() - new Date(b.game.startedAt).getTime(),
+        )
+        .forEach((row, index) => attemptNumberByGame.set(row.game.id, index + 1));
+    }
+  }
+
   return (
     <div className="space-y-4">
       <Link href="/admin" className="text-[0.7rem] font-bold text-gold-300 hover:text-gold-100">
@@ -68,7 +88,7 @@ export default async function AdminGroupPage({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-white/75">
-                Groupe de montant · {group.questions} questions
+                Groupe de montant · {group.total} questions ({group.questions} + 5 bonus)
               </p>
               <h1 className="mt-1 font-display text-3xl">
                 {group.label} pour Jésus
@@ -133,6 +153,13 @@ export default async function AdminGroupPage({
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-[0.62rem]">
+                  <span
+                    className="rounded-full bg-amber-400/15 px-2 py-0.5 font-bold text-amber-100"
+                    title="Numéro d'essai dans ce groupe : la difficulté des questions augmente (1=fondation, 2=approfondi, 3=exigeant)"
+                  >
+                    Essai {attemptNumberByGame.get(game.id) ?? 1}/3 ·{" "}
+                    {difficultyLabel(attemptNumberByGame.get(game.id) ?? 1)}
+                  </span>
                   <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-emerald-100">
                     {game.correctCount} justes
                   </span>

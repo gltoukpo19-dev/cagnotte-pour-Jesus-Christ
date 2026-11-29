@@ -356,6 +356,8 @@ export function GameExperience({
             onSelect={setSelection}
             onSubmit={() => void submitAnswer(selection)}
             attemptsUsed={state.attempts.used}
+            attemptInGroup={state.attemptInGroup}
+            difficulty={state.difficulty}
           />
         ) : game && state.awaitingSeriesChoice ? (
           <SeriesScreen
@@ -571,6 +573,8 @@ function PlayScreen({
   onSelect,
   onSubmit,
   attemptsUsed,
+  attemptInGroup,
+  difficulty,
 }: {
   question: QuestionView;
   game: GameView;
@@ -580,6 +584,8 @@ function PlayScreen({
   onSelect: (index: number) => void;
   onSubmit: () => void;
   attemptsUsed: number;
+  attemptInGroup: number;
+  difficulty: string;
 }) {
   const category = CATEGORY_STYLE[question.category] ?? CATEGORY_STYLE.reflexion;
   const group = findGroup(game.amount);
@@ -601,6 +607,12 @@ function PlayScreen({
             </span>
             <span className="chip !text-[0.58rem]">
               Essai {attemptsUsed}/{RULES.maxAttempts}
+            </span>
+            <span
+              className="chip !border-amber-300/40 !bg-amber-400/10 !text-[0.58rem] !text-amber-100"
+              title="Les questions montent en difficulté à chaque nouvel essai dans le même groupe"
+            >
+              🎯 {difficulty} · essai {attemptInGroup}/3 dans ce groupe
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -714,7 +726,7 @@ function PlayScreen({
             label="Erreurs"
             value={`${game.wrongCount}`}
             tone="ember"
-            hint="+5 questions bonus"
+            hint={`bonus max ${RULES.maxBonusQuestions}`}
           />
           <StatTile
             label="Série"
@@ -740,8 +752,8 @@ function PlayScreen({
                 : "🛡️ 7 bonnes réponses successives vous offrent 2 grâces."}
             </li>
             <li>
-              ➕ Chaque erreur ajoute {RULES.bonusPerMistake} questions pour vous
-              permettre de remporter davantage.
+              ➕ Chaque partie inclut d&apos;office{" "}
+              {RULES.maxBonusQuestions} questions bonus d&apos;encouragement.
             </li>
             <li>
               🏁 {game.questionsRemaining} question(s) restante(s) sur{" "}
@@ -867,9 +879,8 @@ function FeedbackScreen({
           )}
           {feedback.bonusAdded > 0 && (
             <div className="rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-100">
-              ➕ Encouragement : {feedback.bonusAdded} questions supplémentaires
-              sont ajoutées. Vous pouvez encore remporter de l&apos;argent pour
-              Jésus Christ.
+              ➕ Encouragement : {feedback.bonusAdded} question(s) supplémentaire(s)
+              ajoutée(s) — maximum {RULES.maxBonusQuestions} au total par partie.
             </div>
           )}
           {!isCorrect && !feedback.graceUsed && (
@@ -935,7 +946,12 @@ function LobbyScreen({
               Choisissez votre groupe de montant pour la gloire de Dieu. Vous
               pouvez changer de groupe, mais plus après{" "}
               <strong className="text-gold-200">3 essais</strong> effectués dans un
-              même groupe.
+              même groupe. À chaque nouvel essai dans le même groupe, les
+              questions montent en difficulté :{" "}
+              <strong className="text-amber-200">
+                essai 1 = fondation, essai 2 = approfondi, essai 3 = exigeant
+              </strong>
+              .
             </p>
           </div>
           <div className="rounded-2xl border border-gold-400/25 bg-night-950/50 px-4 py-3">
@@ -1114,7 +1130,8 @@ function LobbyScreen({
                 {pending.label} pour Jésus
               </h2>
               <p className="text-xs text-white/80">
-                {pending.questions} questions · {pending.title}
+                {pending.total} questions ({pending.questions} + 5 bonus) ·{" "}
+                {pending.title}
               </p>
             </div>
             <div className="space-y-3 px-5 py-5">

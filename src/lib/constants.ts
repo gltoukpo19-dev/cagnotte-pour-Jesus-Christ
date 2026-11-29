@@ -1,6 +1,9 @@
 export type AmountGroup = {
   amount: number;
+  /** Questions de base du groupe. */
   questions: number;
+  /** Total réel : questions de base + 5 questions bonus (30/55/80/105). */
+  total: number;
   slug: string;
   label: string;
   short: string;
@@ -23,11 +26,12 @@ export const AMOUNT_GROUPS: AmountGroup[] = [
   {
     amount: 25000,
     questions: 25,
+    total: 30,
     slug: "25000",
     label: "25 000 FCFA",
     short: "25 000",
     title: "Sème de la foi",
-    subtitle: "25 questions · 25 000 FCFA pour la gloire de Dieu",
+    subtitle: "25 questions + 5 bonus = 30 · 25 000 FCFA pour la gloire de Dieu",
     verse: "« La fidélité dans les plus petites choses » — Luc 16:10",
     emoji: "🌱",
     ring: "ring-emerald-400/60",
@@ -40,11 +44,12 @@ export const AMOUNT_GROUPS: AmountGroup[] = [
   {
     amount: 50000,
     questions: 50,
+    total: 55,
     slug: "50000",
     label: "50 000 FCFA",
     short: "50 000",
     title: "Foi affermie",
-    subtitle: "50 questions · 50 000 FCFA pour la gloire de Dieu",
+    subtitle: "50 questions + 5 bonus = 55 · 50 000 FCFA pour la gloire de Dieu",
     verse: "« Tout est possible à celui qui croit » — Marc 9:23",
     emoji: "🕊️",
     ring: "ring-sky-400/60",
@@ -56,11 +61,12 @@ export const AMOUNT_GROUPS: AmountGroup[] = [
   {
     amount: 75000,
     questions: 75,
+    total: 80,
     slug: "75000",
     label: "75 000 FCFA",
     short: "75 000",
     title: "Héritage de la promesse",
-    subtitle: "75 questions · 75 000 FCFA pour la gloire de Dieu",
+    subtitle: "75 questions + 5 bonus = 80 · 75 000 FCFA pour la gloire de Dieu",
     verse: "« Je te donnerai l'héritage des nations » — Psaume 2:8",
     emoji: "👑",
     ring: "ring-fuchsia-400/60",
@@ -72,11 +78,12 @@ export const AMOUNT_GROUPS: AmountGroup[] = [
   {
     amount: 100000,
     questions: 100,
+    total: 105,
     slug: "100000",
     label: "100 000 FCFA",
     short: "100 000",
     title: "Couronne de gloire",
-    subtitle: "100 questions · 100 000 FCFA pour la gloire de Dieu",
+    subtitle: "100 questions + 5 bonus = 105 · 100 000 FCFA pour la gloire de Dieu",
     verse: "« Il te couronnera de gloire et d'éclat » — Psaume 8:6",
     emoji: "🔥",
     ring: "ring-amber-400/70",
@@ -88,6 +95,22 @@ export const AMOUNT_GROUPS: AmountGroup[] = [
 ];
 
 export const GROUP_AMOUNTS = AMOUNT_GROUPS.map((g) => g.amount);
+
+/**
+ * Difficulté progressive selon le numéro d'essai dans le groupe :
+ * essai 1 → « moyenne » d'abord, essai 2 → « profonde », essai 3 → « exigeante ».
+ */
+export const DIFFICULTY_BY_ATTEMPT: Record<number, string[]> = {
+  1: ["moyenne", "profonde", "exigeante"],
+  2: ["profonde", "exigeante", "moyenne"],
+  3: ["exigeante", "profonde", "moyenne"],
+};
+
+export function difficultyLabel(attemptInGroup: number): string {
+  if (attemptInGroup <= 1) return "Niveau 1 · fondation";
+  if (attemptInGroup === 2) return "Niveau 2 · approfondi";
+  return "Niveau 3 · exigeant";
+}
 
 /** Auteur du jeu Vino-Esvi. */
 export const AUTHOR = {
@@ -120,7 +143,8 @@ export const RULES = {
   graceThreshold: 7,
   graceShieldsPerGrant: 2,
   bonusPerMistake: 5,
-  maxBonusQuestions: 25,
+  // Le TOTAL de questions bonus ajoutées ne doit jamais dépasser 5 par partie.
+  maxBonusQuestions: 5,
   // Le montant initial du groupe ne peut JAMAIS augmenter : une bonne réponse
   // laisse la cagnotte stable (0 F), seule une erreur la diminue.
   pointPerCorrect: 0,

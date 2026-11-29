@@ -13,8 +13,10 @@ import {
 } from "@/db/schema";
 import {
   AMOUNT_GROUPS,
+  DIFFICULTY_BY_ATTEMPT,
   GROUP_AMOUNTS,
   RULES,
+  difficultyLabel,
   findGroup,
   type GroupProgress,
 } from "./constants";
@@ -105,6 +107,10 @@ export type PlayState = {
   notice: string | null;
   history: GameView[];
   serverNow: string;
+  /** Numéro de l'essai en cours dans le groupe choisi (1, 2 ou 3). */
+  attemptInGroup: number;
+  /** Libellé de difficulté de cet essai. */
+  difficulty: string;
 };
 
 /* ------------------------------------------------------------------ */
@@ -278,9 +284,13 @@ async function enforcePauseExpiry(game: Game): Promise<Game | null> {
 /* ------------------------------------------------------------------ */
 
 async function pickQuestion(participantId: number, gameId: number, position: number) {
-  const [activeQuestions, servedBefore, servedInGame] = await Promise.all([
+  const [activeQuestions, servedBefore, servedInGame, currentGame] = await Promise.all([
     db
-      .select({ id: questions.id, category: questions.category })
+      .select({
+        id: questions.id,
+        category: questions.category,
+        level: questions.level,
+      })
       .from(questions)
       .where(eq(questions.active, true)),
     db
@@ -292,7 +302,27 @@ async function pickQuestion(participantId: number, gameId: number, position: num
       .select({ questionId: gameQuestions.questionId })
       .from(gameQuestions)
       .where(eq(gameQuestions.gameId, gameId)),
+    db
+      .select({ groupAmount: games.groupAmount })
+      .from(games)
+      .where(eq(games.id, gameId))
+      .limit(1),
   ]);
+
+  // Numéro de l'essai en cours dans ce groupe (1, 2 ou 3).
+  let attemptInGroup = 1;
+  const groupAmount = currentGame[0]?.groupAmount;
+  if (groupAmount) {
+    const attemptRows = await db
+      .select({ total: count() })
+      .from(games)
+      .where(
+        and(eq(games.participantId, participantId), eq(games.groupAmount, groupAmount)),
+      );
+    attemptInGroup = Math.max(1, Number(attemptRows[0]?.total ?? 1));
+  }
+  const levelOrder =
+    DIFFICULTY_BY_ATTEMPT[Math.min(attemptInGroup, 3)] ?? DIFFICULTY_BY_ATTEMPT[3];
 
   const fresh = new Set(servedBefore.map((row) => row.questionId));
   const current = new Set(servedInGame.map((row) => row.questionId));
@@ -313,10 +343,21 @@ async function pickQuestion(participantId: number, gameId: number, position: num
     );
   }
 
+  // Difficulté progressive : on choisit le niveau préféré de l'essai en
+  // cours (1=moyenne, 2=profonde, 3=exigeante), avec repli sur les autres.
+  let byDifficulty = pool;
+  for (const level of levelOrder) {
+    const matching = pool.filter((q) => q.level === level);
+    if (matching.length > 0) {
+      byDifficulty = matching;
+      break;
+    }
+  }
+
   // Alternance : on privilégie une image ou un verset toutes les 4 questions.
-  let candidates = pool;
+  let candidates = byDifficulty;
   if (position % 4 === 0) {
-    const special = pool.filter((q) => q.category !== "reflexion");
+    const special = byDifficulty.filter((q) => q.category !== "reflexion");
     if (special.length > 0) candidates = special;
   }
   const picked = candidates[Math.floor(Math.random() * candidates.length)];
@@ -514,6 +555,22 @@ export async function getPlayState(token: string): Promise<PlayState> {
     awaitingSeriesChoice,
     notice,
     history: await getGameHistory(participant.id, limit),
+    attemptInGroup: freshGame
+      ? Math.max(
+          1,
+          progress.find((group) => group.amount === freshGame.groupAmount)
+            ?.attempts ?? 1,
+        )
+      : 1,
+    difficulty: difficultyLabel(
+      freshGame
+        ? Math.max(
+            1,
+            progress.find((group) => group.amount === freshGame.groupAmount)
+              ?.attempts ?? 1,
+          )
+        : 1,
+    ),
     serverNow: new Date().toISOString(),
   };
 }
@@ -592,7 +649,10 @@ export async function startGame(token: string, amount: number): Promise<PlayStat
     .values({
       participantId: participant.id,
       groupAmount: amount,
-      questionsTarget: group.questions,
+      // Chaque groupe = questions de base + 5 questions bonus fixes
+      // (25→30, 50→55, 75→80, 100→105).
+      questionsTarget: group.total,
+      bonusQuestions: RULES.maxBonusQuestions,
       pot: amount,
       bestPot: amount,
       status: "in_progress",
@@ -621,6 +681,10 @@ async function getPlayStateWith(
     toDate(setting.campaignStartedAt),
   );
   const campaignEndsAt = toDate(setting.campaignEndsAt);
+  const attemptInGroup = Math.max(
+    1,
+    progress.find((group) => group.amount === game.groupAmount)?.attempts ?? 1,
+  );
   return {
     participant: participantToView(participant),
     campaign: {
@@ -647,6 +711,8 @@ async function getPlayStateWith(
     notice: null,
     history: await getGameHistory(participant.id, setting.attemptsLimit || 12),
     serverNow: new Date().toISOString(),
+    attemptInGroup,
+    difficulty: difficultyLabel(attemptInGroup),
   };
 }
 
