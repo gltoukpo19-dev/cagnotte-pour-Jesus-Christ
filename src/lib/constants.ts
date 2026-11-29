@@ -121,7 +121,9 @@ export const RULES = {
   graceShieldsPerGrant: 2,
   bonusPerMistake: 5,
   maxBonusQuestions: 25,
-  pointPerCorrect: 1000,
+  // Le montant initial du groupe ne peut JAMAIS augmenter : une bonne réponse
+  // laisse la cagnotte stable (0 F), seule une erreur la diminue.
+  pointPerCorrect: 0,
   penaltyPerWrong: 1000,
   maxAttempts: 12,
   maxAttemptsPerGroup: 3,

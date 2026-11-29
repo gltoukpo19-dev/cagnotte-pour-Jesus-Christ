@@ -20,7 +20,7 @@ const steps = [
   },
   {
     title: "4. Chaque réponse",
-    text: "Bonne réponse : +1 000 F dans la cagnotte. Mauvaise réponse : −1 000 F, et 5 questions d'encouragement sont ajoutées.",
+    text: "Bonne réponse : la cagnotte reste stable (le montant initial ne peut pas augmenter). Mauvaise réponse : −1 000 F, et 5 questions d'encouragement sont ajoutées.",
   },
   {
     title: "5. La grâce",
@@ -168,9 +168,11 @@ export default function HomePage() {
             Quatre colonnes, quatre couronnes
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-gold-100/70">
-            Le montant choisi devient le point de départ de votre cagnotte pour la
-            gloire de Dieu. Le nombre de questions correspond au montant : chaque
-            question vaut 1 000 FCFA.
+            Le montant choisi est la cagnotte de départ pour la gloire de Dieu :
+            elle reste <strong className="text-gold-200">stable</strong> tant que
+            vous répondez juste, et ne peut que{" "}
+            <strong className="text-rose-200">diminuer</strong> (−1 000 FCFA par
+            erreur, sauf grâce).
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -209,7 +211,7 @@ export default function HomePage() {
                 <ul className="space-y-1.5 text-[0.72rem] text-gold-100/65">
                   <li className="flex items-center gap-2">
                     <span className="text-gold-300">✦</span> Cagnotte initiale :{" "}
-                    {group.label}
+                    {group.label} (stable ou en baisse, jamais augmentée)
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="text-gold-300">✦</span> 3 essais maximum dans

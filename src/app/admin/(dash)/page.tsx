@@ -457,7 +457,9 @@ export default async function AdminDashboardPage({
           ))}
         </div>
         <p className="mt-4 text-[0.62rem] text-gold-200/35">
-          Règles serveur : {RULES.questionSeconds} s/question ·{" "}
+          Règles serveur : {RULES.questionSeconds} s/question · cagnotte{" "}
+          <strong className="text-gold-200">jamais augmentée</strong> (stable si
+          juste, −{RULES.penaltyPerWrong} F par erreur sauf grâce) ·{" "}
           {RULES.answersPerSeries} questions par série · {RULES.graceThreshold}{" "}
           bonnes réponses = {RULES.graceShieldsPerGrant} grâces ·{" "}
           {RULES.maxBonusQuestions} questions bonus maximum par partie.

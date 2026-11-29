@@ -708,7 +708,7 @@ function PlayScreen({
             label="Bonnes"
             value={`${game.correctCount}`}
             tone="jade"
-            hint="+1 000 F chacune"
+            hint="cagnotte stable"
           />
           <StatTile
             label="Erreurs"
@@ -802,10 +802,10 @@ function FeedbackScreen({
               </h1>
               <p className="text-xs text-gold-100/75">
                 {isCorrect
-                  ? "+1 000 F ajoutés à votre cagnotte"
+                  ? "Cagnotte maintenue : le montant initial ne peut pas augmenter"
                   : feedback.graceUsed
                     ? "Grâce utilisée : aucune perte sur votre cagnotte"
-                    : `−${RULES.penaltyPerWrong} F sur votre cagnotte`}
+                    : `−${RULES.penaltyPerWrong} F sur votre cagnotte (elle ne peut que diminuer)`}
               </p>
             </div>
           </div>
@@ -837,8 +837,14 @@ function FeedbackScreen({
             />
             <StatTile
               label="Variation"
-              value={`${feedback.potDelta >= 0 ? "+" : ""}${feedback.potDelta} F`}
-              tone={feedback.potDelta >= 0 ? "jade" : "ember"}
+              value={
+                feedback.potDelta > 0
+                  ? `+${feedback.potDelta} F`
+                  : feedback.potDelta < 0
+                    ? `${feedback.potDelta} F`
+                    : "stable"
+              }
+              tone={feedback.potDelta < 0 ? "ember" : "gold"}
             />
             <StatTile
               label="Série"
@@ -1121,8 +1127,9 @@ function LobbyScreen({
                   interruption.
                 </li>
                 <li>
-                  ✦ Cagnotte de départ : <strong>{pending.label}</strong>, +1 000 F
-                  par bonne réponse, −1 000 F par erreur (sauf grâce).
+                  ✦ Cagnotte de départ : <strong>{pending.label}</strong> — elle
+                  reste <strong>stable</strong> si vous répondez juste et ne peut
+                  que <strong>diminuer</strong> (−1 000 F par erreur, sauf grâce).
                 </li>
                 <li>
                   ✦ {RULES.graceThreshold} bonnes réponses successives ={" "}

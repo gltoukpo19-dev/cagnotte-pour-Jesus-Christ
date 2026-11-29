@@ -749,7 +749,8 @@ export async function answerQuestion(
   let bonusAdded = 0;
 
   if (correct) {
-    pot += RULES.pointPerCorrect;
+    // Règle : le montant initial du groupe ne peut pas augmenter.
+    // Une bonne réponse laisse la cagnotte STABLE (aucun gain ajouté).
     correctCount += 1;
     streak += 1;
     bestStreak = Math.max(bestStreak, streak);
@@ -758,7 +759,7 @@ export async function answerQuestion(
       gracesEarned += 1;
       graceEarned = true;
     }
-    potDelta = RULES.pointPerCorrect;
+    potDelta = 0;
   } else {
     wrongCount += 1;
     streak = 0;

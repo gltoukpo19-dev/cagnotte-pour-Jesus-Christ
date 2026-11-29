@@ -115,7 +115,7 @@ Tableau de bord → **« Ouvrir de nouvelles parties »** → **« Remettre les 
 | --- | --- |
 | Groupes | 25 000 / 50 000 / 75 000 / 100 000 FCFA → 25 / 50 / 75 / 100 questions |
 | Changement de groupe | Libre, puis verrouillé après 3 essais dans un groupe |
-| Bonne / mauvaise réponse | +1 000 F / −1 000 F |
+| Bonne / mauvaise réponse | **stable** (jamais augmentée) / −1 000 F |
 | Grâce | 7 bonnes réponses consécutives = 2 erreurs sans perte |
 | Encouragement | Chaque erreur ajoute 5 questions (max 25 par partie) |
 | Chrono | 25 secondes par question |
@@ -236,7 +236,7 @@ Vérifier ensuite : accueil avec les 4 colonnes, `/admin` affiche la connexion.
 ### Étape 9 — Recette en ligne
 1. Connexion `/admin` avec le code définitif.
 2. Créer un participant de test (votre numéro), copier son lien.
-3. Sur téléphone : choisir 25 000 F, répondre à 5 questions, vérifier +1 000 / −1 000 et la pause.
+3. Sur téléphone : choisir 25 000 F, répondre à 5 questions, vérifier que la cagnotte reste stable si juste et baisse de 1 000 F si erreur, puis le choix pause.
 4. Vérifier les réponses dans le groupe 25 000 et dans la fiche du participant.
 5. Recharger en cours de partie : la partie reprend sans perte.
 6. Supprimer le participant de test.
