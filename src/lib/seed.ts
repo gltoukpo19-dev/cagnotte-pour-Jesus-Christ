@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { participants, questions, settings } from "@/db/schema";
 import { ensureTables } from "./bootstrap";
 import { RULES } from "./constants";
-import { migrateNiveauOnePots } from "./migrate";
+import { cancelFourthAttempts, migrateNiveauOnePots } from "./migrate";
 import { bankQuestions } from "./questions";
 
 /** Jeton de démonstration : permet de tester le jeu immédiatement. */
@@ -24,6 +24,15 @@ async function runSeed(): Promise<void> {
     }
   } catch (error) {
     console.error("[vino-esvi] migration niveau 1 différée :", error);
+  }
+  // Annule tout 4e essai dans un même groupe et prévient le participant.
+  try {
+    const cancelled = await cancelFourthAttempts();
+    if (cancelled > 0) {
+      console.log(`[vino-esvi] ${cancelled} essai(s) au-delà du 3ᵉ annulé(s)`);
+    }
+  } catch (error) {
+    console.error("[vino-esvi] annulation des 4e essais différée :", error);
   }
   const endsAt = new Date(Date.now() + 45 * 86_400_000);
   await db

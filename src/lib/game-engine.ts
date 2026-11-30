@@ -518,7 +518,14 @@ export async function getPlayState(token: string): Promise<PlayState> {
   const campaignActive = !campaignEndsAt || campaignEndsAt.getTime() > Date.now();
   const limit = setting.attemptsLimit || RULES.maxAttempts;
 
-  let notice: string | null = null;
+  // Message one-shot (ex. 4e essai annulé dans un groupe) : affiché puis effacé.
+  let notice: string | null = participant.cancelledNotice ?? null;
+  if (participant.cancelledNotice) {
+    await db
+      .update(participants)
+      .set({ cancelledNotice: null })
+      .where(eq(participants.id, participant.id));
+  }
   let game = await getActiveGame(participant.id);
   if (game) {
     game = await enforcePauseExpiry(game);
@@ -738,6 +745,14 @@ async function getPlayStateWith(
     1,
     progress.find((group) => group.amount === game.groupAmount)?.attempts ?? 1,
   );
+  // Message one-shot (ex. 4e essai annulé dans un groupe).
+  let notice: string | null = participant.cancelledNotice ?? null;
+  if (participant.cancelledNotice) {
+    await db
+      .update(participants)
+      .set({ cancelledNotice: null })
+      .where(eq(participants.id, participant.id));
+  }
   return {
     participant: await participantToView(
       participant,
@@ -764,7 +779,7 @@ async function getPlayStateWith(
     game: gameToView(game),
     question,
     awaitingSeriesChoice: false,
-    notice: null,
+    notice,
     history: await getGameHistory(participant.id, setting.attemptsLimit || 12),
     serverNow: new Date().toISOString(),
     attemptInGroup,

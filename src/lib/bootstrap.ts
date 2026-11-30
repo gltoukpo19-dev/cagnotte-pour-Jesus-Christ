@@ -32,8 +32,11 @@ const DDL_STATEMENTS: string[] = [
     blocked_until timestamptz,
     link_sent_at timestamptz,
     notes text,
+    cancelled_notice text,
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
+  // Pour les bases créées avant l'ajout de la colonne :
+  `ALTER TABLE participants ADD COLUMN IF NOT EXISTS cancelled_notice text`,
   `CREATE UNIQUE INDEX IF NOT EXISTS participants_token_unique ON participants (token)`,
   `CREATE TABLE IF NOT EXISTS questions (
     id serial PRIMARY KEY,

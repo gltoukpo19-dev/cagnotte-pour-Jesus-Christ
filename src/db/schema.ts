@@ -39,6 +39,8 @@ export const participants = pgTable("participants", {
   blockedUntil: timestamp("blocked_until", { withTimezone: true }),
   linkSentAt: timestamp("link_sent_at", { withTimezone: true }),
   notes: text("notes"),
+  /** Message affiché une fois au participant (ex. 4e essai annulé). */
+  cancelledNotice: text("cancelled_notice"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
