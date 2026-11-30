@@ -463,7 +463,7 @@ export const localTab: GuideTab = {
         "5 réponses : l'écran « pause ou continuer » apparaît.",
         "7 bonnes réponses consécutives : 2 grâces offertes, UNIQUEMENT aux essais 10, 11 et 12 (les autres essais ne sont plus concernés).",
         "Fin de campagne : le bilan affiché dépend des essais joués — 12 essais : moyenne des 3 plus hauts montants ; 10-11 : moyenne −50 % ; 8-9 : −55 % ; 6-7 : −60 % ; 4-5 : −65 % ; 2-3 : −70 % ; 1 seul : montant −75 %.",
-        "3 essais dans un groupe : les autres groupes sont verrouillés.",
+        "3 essais maximum par groupe : une 4e tentative dans le même montant est refusée et propose de choisir un autre groupe (les autres groupes restent disponibles).",
         "Difficulté progressive : essai 1 du groupe → questions « moyenne », essai 2 → « profonde », essai 3 → « exigeante » (vérifiable dans le niveau des questions servies).",
         "Meilleur montant : affiché à côté du nombre d'essais (participant) et à côté du cumulé (admin). −50 % à 12 essais, −15 % sous 6 essais.",
         "Migration : au démarrage, les cagnottes des parties de niveau 1 (1er essai du groupe, écoulées ou en cours) sont recalculées selon la règle en vigueur.",

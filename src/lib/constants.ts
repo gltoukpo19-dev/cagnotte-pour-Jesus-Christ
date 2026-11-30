@@ -226,7 +226,9 @@ export type GroupProgress = {
   amount: number;
   attempts: number;
   remaining: number;
-  locked: boolean;
+  /** 3 essais atteints dans ce groupe : une 4e tentative est refusée et
+   *  propose de choisir un autre montant. */
+  exhausted: boolean;
   chosen: boolean;
 };
 

@@ -215,11 +215,11 @@ export default function HomePage() {
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="text-gold-300">✦</span> 3 essais maximum dans
-                    ce groupe
+                    ce groupe (une 4ᵉ tentative propose de changer de montant)
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="text-gold-300">✦</span> 5 questions bonus par
-                    erreur
+                    <span className="text-gold-300">✦</span> 5 questions bonus
+                    incluses dans la partie
                   </li>
                 </ul>
               </div>

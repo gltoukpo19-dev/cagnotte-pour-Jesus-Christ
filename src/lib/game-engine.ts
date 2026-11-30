@@ -120,7 +120,8 @@ export type PlayState = {
   attempts: { used: number; remaining: number; limit: number };
   blockedUntil: string | null;
   groups: GroupProgress[];
-  lockedGroup: number | null;
+  /** Montants dont les 3 essais sont épuisés (4e tentative proposée ailleurs). */
+  exhaustedGroups: number[];
   game: GameView | null;
   question: QuestionView | null;
   awaitingSeriesChoice: boolean;
@@ -253,15 +254,15 @@ export async function getGroupProgress(
       amount: group.amount,
       attempts,
       remaining: Math.max(0, RULES.maxAttemptsPerGroup - attempts),
-      locked: attempts >= RULES.maxAttemptsPerGroup,
+      exhausted: attempts >= RULES.maxAttemptsPerGroup,
       chosen: attempts > 0,
     };
   });
 }
 
-export function findLockedGroup(progress: GroupProgress[]): number | null {
-  const locked = progress.find((group) => group.locked);
-  return locked ? locked.amount : null;
+/** Groupes dont les 3 essais sont épuisés (4e tentative refusée). */
+export function findExhaustedGroups(progress: GroupProgress[]): number[] {
+  return progress.filter((group) => group.exhausted).map((group) => group.amount);
 }
 
 export async function getActiveGame(participantId: number): Promise<Game | null> {
@@ -512,7 +513,7 @@ export async function getPlayState(token: string): Promise<PlayState> {
     participant.id,
     toDate(setting.campaignStartedAt),
   );
-  const lockedGroup = findLockedGroup(progress);
+  const exhaustedGroups = findExhaustedGroups(progress);
   const campaignEndsAt = toDate(setting.campaignEndsAt);
   const campaignActive = !campaignEndsAt || campaignEndsAt.getTime() > Date.now();
   const limit = setting.attemptsLimit || RULES.maxAttempts;
@@ -594,7 +595,7 @@ export async function getPlayState(token: string): Promise<PlayState> {
       ? new Date(participant.blockedUntil).toISOString()
       : null,
     groups: progress,
-    lockedGroup,
+    exhaustedGroups,
     game: freshGame ? gameToView(freshGame) : null,
     question,
     awaitingSeriesChoice,
@@ -679,19 +680,21 @@ export async function startGame(token: string, amount: number): Promise<PlayStat
     participant.id,
     toDate(setting.campaignStartedAt),
   );
-  const lockedGroup = findLockedGroup(progress);
-  if (lockedGroup && lockedGroup !== amount) {
-    const lockedLabel = findGroup(lockedGroup)?.label ?? "";
-    throw new GameRuleError(
-      "GROUP_LOCKED",
-      `Vous avez déjà effectué ${RULES.maxAttemptsPerGroup} essais dans le groupe ${lockedLabel}. Vous ne pouvez plus changer de groupe de montant.`,
-      403,
-    );
-  }
 
   const group = findGroup(amount);
   if (!group) {
     throw new GameRuleError("INVALID_GROUP", "Groupe de montant inconnu.", 400);
+  }
+
+  // 3 essais maximum par groupe : une 4e tentative dans ce groupe est
+  // refusée et propose de choisir un autre montant.
+  const chosen = progress.find((item) => item.amount === amount);
+  if (chosen && chosen.exhausted) {
+    throw new GameRuleError(
+      "GROUP_EXHAUSTED",
+      `Vos ${RULES.maxAttemptsPerGroup} essais sont épuisés pour le groupe ${group.label}. Veuillez choisir un autre groupe de montant.`,
+      409,
+    );
   }
 
   const created = await db
@@ -757,7 +760,7 @@ async function getPlayStateWith(
       ? new Date(participant.blockedUntil).toISOString()
       : null,
     groups: progress,
-    lockedGroup: findLockedGroup(progress),
+    exhaustedGroups: findExhaustedGroups(progress),
     game: gameToView(game),
     question,
     awaitingSeriesChoice: false,

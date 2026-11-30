@@ -188,8 +188,8 @@ export default async function ParticipantDetailPage({
                   </span>
                 </div>
                 <p className="mt-1 text-[0.62rem] text-gold-100/60">
-                  {group?.questions} questions ·{" "}
-                  {item.locked ? "verrouillé" : "disponible"}
+                  {group?.total} questions ·{" "}
+                  {item.exhausted ? "épuisé (3/3)" : "disponible"}
                 </p>
               </Link>
             );

@@ -115,24 +115,27 @@ export function StatTile({
 export function GroupColumn({
   group,
   progress,
-  lockedGroup,
+  exhaustedGroups,
   disabled,
   onSelect,
 }: {
   group: AmountGroup;
   progress?: GroupProgress;
-  lockedGroup: number | null;
+  exhaustedGroups: number[];
   disabled: boolean;
   onSelect: (amount: number) => void;
 }) {
-  const isLocked = Boolean(lockedGroup && lockedGroup !== group.amount);
   const attempts = progress?.attempts ?? 0;
   const remaining = progress?.remaining ?? 3;
+  // 3 essais maximum par groupe : une 4e tentative est refusée et propose
+  // de choisir un autre montant.
+  const isExhausted =
+    (progress?.exhausted ?? false) || exhaustedGroups.includes(group.amount);
 
   return (
     <article
       className={`panel relative flex flex-col overflow-hidden rounded-3xl ring-1 transition ${
-        isLocked ? "opacity-60 grayscale" : "hover:-translate-y-1 hover:shadow-2xl"
+        isExhausted ? "opacity-60 grayscale" : "hover:-translate-y-1 hover:shadow-2xl"
       } ${group.ring}`}
     >
       <div className={`bg-gradient-to-br ${group.gradient} px-4 py-5 text-white`}>
@@ -169,27 +172,29 @@ export function GroupColumn({
               style={{ width: `${Math.min(100, (attempts / 3) * 100)}%` }}
             />
           </div>
-          {isLocked && (
-            <p className="rounded-lg bg-night-950/60 px-2 py-1.5 text-[0.62rem] font-semibold text-rose-200">
-              Groupe verrouillé : 3 essais déjà effectués dans un autre groupe.
+          {isExhausted && (
+            <p className="rounded-lg bg-night-950/60 px-2 py-1.5 text-[0.62rem] font-semibold text-amber-200">
+              🚫 Vos 3 essais sont épuisés pour ce montant (3/3). Une 4ᵉ
+              tentative n&apos;est pas autorisée : choisissez un autre groupe de
+              montant.
             </p>
           )}
-          {!isLocked && remaining === 0 && (
-            <p className="rounded-lg bg-night-950/60 px-2 py-1.5 text-[0.62rem] font-semibold text-amber-200">
-              Ce groupe a atteint ses 3 essais : vous ne pouvez plus en changer.
+          {!isExhausted && remaining <= 1 && (
+            <p className="rounded-lg bg-night-950/60 px-2 py-1.5 text-[0.62rem] font-semibold text-gold-200/70">
+              Il vous reste {remaining} essai dans ce groupe.
             </p>
           )}
           <button
             type="button"
             onClick={() => onSelect(group.amount)}
-            disabled={disabled || isLocked}
+            disabled={disabled || isExhausted}
             className={`w-full rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] transition ${
-              isLocked
+              isExhausted
                 ? "cursor-not-allowed bg-night-950/60 text-gold-200/40"
                 : "bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 text-[#211303] hover:brightness-105"
             }`}
           >
-            Choisir ce groupe
+            {isExhausted ? "Épuisé 3/3 — choisir un autre montant" : "Choisir ce groupe"}
           </button>
         </div>
       </div>

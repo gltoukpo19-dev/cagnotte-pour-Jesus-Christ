@@ -1043,11 +1043,11 @@ function LobbyScreen({
               Fais ton choix, {state.participant.firstName}
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-gold-100/70">
-              Choisissez votre groupe de montant pour la gloire de Dieu. Vous
-              pouvez changer de groupe, mais plus après{" "}
-              <strong className="text-gold-200">3 essais</strong> effectués dans un
-              même groupe. À chaque nouvel essai dans le même groupe, les
-              questions montent en difficulté :{" "}
+              Choisissez votre groupe de montant pour la gloire de Dieu.{" "}
+              <strong className="text-gold-200">3 essais maximum par groupe</strong>{" "}
+              : une 4ᵉ tentative dans le même montant est refusée et vous propose
+              de choisir un autre groupe. À chaque nouvel essai dans le même
+              groupe, les questions montent en difficulté :{" "}
               <strong className="text-amber-200">
                 essai 1 = fondation, essai 2 = approfondi, essai 3 = exigeant
               </strong>
@@ -1112,7 +1112,7 @@ function LobbyScreen({
             progress={state.groups.find(
               (item: GroupProgress) => item.amount === group.amount,
             )}
-            lockedGroup={state.lockedGroup}
+            exhaustedGroups={state.exhaustedGroups}
             disabled={busy}
             onSelect={(amount) => onPick(amount)}
           />
