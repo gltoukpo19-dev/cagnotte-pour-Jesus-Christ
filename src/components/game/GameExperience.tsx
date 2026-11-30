@@ -9,7 +9,7 @@ import type {
   PlayState,
   QuestionView,
 } from "@/lib/game-engine";
-import type { GroupProgress } from "@/lib/constants";
+import type { CampaignReport, GroupProgress } from "@/lib/constants";
 import { AMOUNT_GROUPS, AUTHOR, RULES, TRIBE_NAMES, findGroup } from "@/lib/constants";
 import { formatDate, formatDateTime, formatFcfa, initials } from "@/lib/format";
 import { Brand, BrandMark } from "@/components/Brand";
@@ -324,12 +324,22 @@ export function GameExperience({
 
       <main className="mt-4 flex-1">
         {!state.campaign.active ? (
-          <GateCard
-            icon="🕊️"
-            title="La campagne est clôturée"
-            message="L'administrateur du jeu fixera une nouvelle période de parties. Revenez lorsque le prochain calendrier sera publié."
-            footer={`Dernière échéance : ${formatDate(state.campaign.endsAt)}`}
-          />
+          state.campaignReport ? (
+            <CampaignReportScreen
+              report={state.campaignReport}
+              endsAt={state.campaign.endsAt}
+              history={state.history}
+              attemptsUsed={state.attempts.used}
+              limit={state.attempts.limit}
+            />
+          ) : (
+            <GateCard
+              icon="🕊️"
+              title="La campagne est clôturée"
+              message="L'administrateur du jeu fixera une nouvelle période de parties. Revenez lorsque le prochain calendrier sera publié."
+              footer={`Dernière échéance : ${formatDate(state.campaign.endsAt)}`}
+            />
+          )
         ) : isBlocked && state.attempts.remaining === 0 ? (
           <GateCard
             icon="⏳"
@@ -433,6 +443,86 @@ function GateCard({
         <Link href="/" className="btn-ghost">
           Retour à l&apos;accueil
         </Link>
+      </div>
+    </div>
+  );
+}
+
+/** Bilan affiché à la date de fin de la campagne, selon le nombre d'essais. */
+function CampaignReportScreen({
+  report,
+  endsAt,
+  history,
+  attemptsUsed,
+  limit,
+}: {
+  report: CampaignReport;
+  endsAt: string | null;
+  history: GameView[];
+  attemptsUsed: number;
+  limit: number;
+}) {
+  return (
+    <div className="mx-auto max-w-2xl animate-rise">
+      <div className="panel panel-gold overflow-hidden rounded-3xl">
+        <div className="bg-gradient-to-r from-royal-700/70 via-night-900/70 to-ember-600/40 px-6 py-7 text-center">
+          <span className="text-4xl" aria-hidden="true">
+            🏁
+          </span>
+          <p className="mt-3 text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold-200/70">
+            Bilan à la date de fin de la campagne
+          </p>
+          <h1 className="mt-2 font-display text-2xl text-gold-100 sm:text-3xl">
+            {report.label}
+          </h1>
+          <div className="mx-auto mt-5 w-fit rounded-3xl border border-gold-300/40 bg-night-950/60 px-8 py-4">
+            <p className="font-display text-4xl text-gold-100 glow-gold">
+              {formatFcfa(report.amount)}
+            </p>
+            <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-gold-200/60">
+              {attemptsUsed}/{limit} essais joués
+            </p>
+          </div>
+        </div>
+        <div className="space-y-4 px-5 py-6 sm:px-7">
+          <p className="rounded-xl border border-gold-400/20 bg-night-950/50 px-4 py-3 text-xs leading-relaxed text-gold-100/75">
+            {report.detail}
+          </p>
+          {endsAt && (
+            <p className="text-[0.68rem] text-gold-200/55">
+              Campagne clôturée le {formatDate(endsAt)}. L&apos;administrateur
+              publiera le prochain calendrier ; vos essais seront alors remis à
+              zéro lors de la nouvelle campagne.
+            </p>
+          )}
+          {history.length > 0 && (
+            <div>
+              <p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-gold-200/55">
+                Détail de vos parties
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {history.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between rounded-lg border border-gold-400/12 bg-night-950/40 px-3 py-2 text-xs text-gold-100/70"
+                  >
+                    <span>
+                      Partie #{item.id} · {findGroup(item.amount)?.short} F
+                    </span>
+                    <span className="font-semibold text-gold-100">
+                      {formatFcfa(item.pot)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="flex justify-center">
+            <Link href="/" className="btn-ghost">
+              Retour à l&apos;accueil
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -566,7 +656,7 @@ function SeriesScreen({
         {game.questionsRemaining} question(s) restante(s) ·{" "}
         {game.graceShields > 0
           ? `${game.graceShields} grâce(s) disponible(s) : une erreur ne coûtera rien.`
-          : `7 bonnes réponses successives offrent ${RULES.graceShieldsPerGrant} grâces.`}
+          : `7 bonnes réponses successives offrent ${RULES.graceShieldsPerGrant} grâces (essais 10 à 12 uniquement).`}
       </p>
     </div>
   );
@@ -746,7 +836,7 @@ function PlayScreen({
             label="Grâces"
             value={`${game.graceShields}`}
             tone="gold"
-            hint={`${RULES.graceThreshold} bonnes = 2 grâces`}
+            hint={`${RULES.graceThreshold} bonnes = 2 grâces (essais 10-12)`}
           />
         </div>
         <div className="panel rounded-2xl p-4">
@@ -757,7 +847,7 @@ function PlayScreen({
             <li>
               {game.graceShields > 0
                 ? `🛡️ ${game.graceShields} grâce(s) active(s) : vos prochaines erreurs ne diminuent pas la cagnotte.`
-                : "🛡️ 7 bonnes réponses successives vous offrent 2 grâces."}
+                : "🛡️ 7 bonnes réponses successives offrent 2 grâces (essais 10 à 12 uniquement)."}
             </li>
             <li>
               ➕ Chaque partie inclut d&apos;office{" "}
@@ -882,7 +972,9 @@ function FeedbackScreen({
             <div className="rounded-xl border border-emerald-300/40 bg-emerald-400/10 px-4 py-3 text-xs text-emerald-100">
               🛡️ Exploit de foi : {RULES.graceThreshold} bonnes réponses
               successives ! Vous gagnez {RULES.graceShieldsPerGrant} grâces pour
-              vous tromper sans perdre d&apos;argent.
+              vous tromper sans perdre d&apos;argent (essai{" "}
+              {feedback.attemptNumber}/{RULES.maxAttempts} — grâce valable aux
+              essais 10 à 12).
             </div>
           )}
           {feedback.bonusAdded > 0 && (
@@ -894,9 +986,9 @@ function FeedbackScreen({
           {!isCorrect && !feedback.graceUsed && (
             <p className="text-[0.68rem] text-gold-200/55">
               Rappel : {RULES.graceThreshold} bonnes réponses consécutives
-              ouvrent {RULES.graceShieldsPerGrant} grâces. Groupe{" "}
-              {findGroup(groupAmount)?.label ?? ""} · Essai {attemptUsed}/
-              {RULES.maxAttempts}.
+              ouvrent {RULES.graceShieldsPerGrant} grâces uniquement aux essais
+              10 à 12. Groupe {findGroup(groupAmount)?.label ?? ""} · Essai{" "}
+              {attemptUsed}/{RULES.maxAttempts}.
             </p>
           )}
 
@@ -1158,7 +1250,7 @@ function LobbyScreen({
                 </li>
                 <li>
                   ✦ {RULES.graceThreshold} bonnes réponses successives ={" "}
-                  {RULES.graceShieldsPerGrant} grâces.
+                  {RULES.graceShieldsPerGrant} grâces (essais 10 à 12 uniquement).
                 </li>
                 <li>
                   ✦ Pause proposée après chaque série de{" "}

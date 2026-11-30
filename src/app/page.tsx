@@ -24,7 +24,7 @@ const steps = [
   },
   {
     title: "5. La grâce",
-    text: "7 bonnes réponses successives ouvrent 2 grâces : deux erreurs sans perdre un franc. Vous êtes informé à chaque étape.",
+    text: "Aux essais 10 à 12 uniquement, 7 bonnes réponses successives ouvrent 2 grâces : deux erreurs sans perdre un franc. Vous êtes informé à chaque étape.",
   },
   {
     title: "6. La pause",

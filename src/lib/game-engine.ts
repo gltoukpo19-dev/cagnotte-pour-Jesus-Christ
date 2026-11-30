@@ -1,4 +1,15 @@
-import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db";
 import {
   gameQuestions,
@@ -17,8 +28,11 @@ import {
   GROUP_AMOUNTS,
   RULES,
   applyBestAdjustment,
+  buildCampaignReport,
   difficultyLabel,
   findGroup,
+  isGraceAttempt,
+  type CampaignReport,
   type GroupProgress,
 } from "./constants";
 import { getRawBestPot } from "./migrate";
@@ -117,6 +131,8 @@ export type PlayState = {
   attemptInGroup: number;
   /** Libellé de difficulté de cet essai. */
   difficulty: string;
+  /** Bilan affiché à la date de fin de la campagne (null si campagne active). */
+  campaignReport: CampaignReport | null;
 };
 
 /* ------------------------------------------------------------------ */
@@ -469,6 +485,23 @@ async function serveNextQuestion(
 /* Public state                                                        */
 /* ------------------------------------------------------------------ */
 
+/** Bilan de fin de campagne (uniquement quand la campagne est clôturée). */
+async function buildReportIfEnded(
+  participantId: number,
+  attemptsUsed: number,
+  campaignActive: boolean,
+): Promise<CampaignReport | null> {
+  if (campaignActive) return null;
+  const rows = await db
+    .select({ pot: games.pot })
+    .from(games)
+    .where(eq(games.participantId, participantId));
+  return buildCampaignReport(
+    attemptsUsed,
+    rows.map((row) => row.pot),
+  );
+}
+
 export async function getPlayState(token: string): Promise<PlayState> {
   const participant = await getParticipantByToken(token);
   if (!participant) {
@@ -582,6 +615,11 @@ export async function getPlayState(token: string): Promise<PlayState> {
               ?.attempts ?? 1,
           )
         : 1,
+    ),
+    campaignReport: await buildReportIfEnded(
+      participant.id,
+      participant.attemptsUsed,
+      campaignActive,
     ),
     serverNow: new Date().toISOString(),
   };
@@ -728,6 +766,11 @@ async function getPlayStateWith(
     serverNow: new Date().toISOString(),
     attemptInGroup,
     difficulty: difficultyLabel(attemptInGroup),
+    campaignReport: await buildReportIfEnded(
+      participant.id,
+      participant.attemptsUsed,
+      !campaignEndsAt || campaignEndsAt.getTime() > Date.now(),
+    ),
   };
 }
 
@@ -742,6 +785,9 @@ export type AnswerResult = {
   graceUsed: boolean;
   graceEarned: boolean;
   bonusAdded: number;
+  /** Numéro global de l'essai (1..12) et s'il bénéficie de la grâce 7 bonnes. */
+  attemptNumber: number;
+  graceAllowed: boolean;
   game: GameView;
   question: QuestionView | null;
   awaitingSeriesChoice: boolean;
@@ -791,6 +837,15 @@ export async function answerQuestion(
   const question = questionRows[0];
   if (!question) throw new GameRuleError("QUESTION_NOT_FOUND", "Question introuvable.", 404);
 
+  // Numéro global de l'essai (1..12) : la grâce des 7 bonnes réponses
+  // n'est accordée qu'aux essais 10, 11 et 12.
+  const attemptRows = await db
+    .select({ total: count() })
+    .from(games)
+    .where(and(eq(games.participantId, participant.id), lte(games.id, game.id)));
+  const attemptNumber = Math.max(1, Number(attemptRows[0]?.total ?? 1));
+  const graceAllowed = isGraceAttempt(attemptNumber);
+
   const order = getShuffleOrder(game.id, gq.id, question.options.length);
   const seconds = setting.questionSeconds || RULES.questionSeconds;
   const servedAt = new Date(gq.servedAt);
@@ -835,7 +890,7 @@ export async function answerQuestion(
     correctCount += 1;
     streak += 1;
     bestStreak = Math.max(bestStreak, streak);
-    if (streak % RULES.graceThreshold === 0) {
+    if (graceAllowed && streak % RULES.graceThreshold === 0) {
       graceShields += RULES.graceShieldsPerGrant;
       gracesEarned += 1;
       graceEarned = true;
@@ -923,6 +978,8 @@ export async function answerQuestion(
     graceUsed,
     graceEarned,
     bonusAdded,
+    attemptNumber,
+    graceAllowed,
     game: gameToView(updatedGame),
     question: nextQuestion,
     awaitingSeriesChoice,

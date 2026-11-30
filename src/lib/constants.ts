@@ -128,6 +128,92 @@ export function applyBestAdjustment(
   return best;
 }
 
+/* ------------------------------------------------------------------ */
+/* Bilan affiché à la date de fin de la campagne                       */
+/* ------------------------------------------------------------------ */
+
+export type CampaignReport = {
+  attemptsUsed: number;
+  amount: number;
+  label: string;
+  detail: string;
+};
+
+/**
+ * Règles du bilan de fin de campagne, selon le nombre d'essais atteints
+ * à la date de fin :
+ * - 12 essais : moyenne des 3 montants les plus élevés (sans réduction)
+ * - 10-11 : moyenne des montants −50 %
+ * - 8-9   : moyenne −55 %
+ * - 6-7   : moyenne −60 %
+ * - 4-5   : moyenne −65 %
+ * - 2-3   : moyenne −70 %
+ * - 1 seul : le montant, réduit de 75 %
+ */
+export function buildCampaignReport(
+  attemptsUsed: number,
+  pots: number[],
+): CampaignReport {
+  const sorted = [...pots].sort((a, b) => b - a);
+  const avg = pots.length
+    ? pots.reduce((sum, value) => sum + value, 0) / pots.length
+    : 0;
+
+  if (attemptsUsed >= 12) {
+    const top = sorted.slice(0, 3);
+    const topAvg = top.length
+      ? top.reduce((sum, value) => sum + value, 0) / top.length
+      : 0;
+    return {
+      attemptsUsed,
+      amount: Math.floor(topAvg),
+      label: "Moyenne des 3 montants les plus élevés remportés",
+      detail: `12 essais atteints à la date de fin de la campagne. Les 3 plus hauts montants : ${top.join(", ")} F → moyenne affichée sans réduction.`,
+    };
+  }
+  if (attemptsUsed <= 1) {
+    const only = sorted[0] ?? 0;
+    return {
+      attemptsUsed,
+      amount: Math.floor(only * 0.25),
+      label: "Montant du 1er essai, réduit de 75 %",
+      detail: `Un seul essai joué à la date de fin : ${only} F × 25 %.`,
+    };
+  }
+  const tiers: Array<[number, number, number]> = [
+    [10, 11, 0.5],
+    [8, 9, 0.55],
+    [6, 7, 0.6],
+    [4, 5, 0.65],
+    [2, 3, 0.7],
+  ];
+  const tier =
+    tiers.find(([min, max]) => attemptsUsed >= min && attemptsUsed <= max) ??
+    [0, 0, 0];
+  const reduce = tier[2];
+  return {
+    attemptsUsed,
+    amount: Math.floor(avg * (1 - reduce)),
+    label: `Moyenne des montants remportés, réduite de ${Math.round(reduce * 100)} %`,
+    detail: `${attemptsUsed} essais à la date de fin de la campagne (palier ${tier[0]}–${tier[1]}). Moyenne des montants : ${Math.floor(avg)} F × ${Math.round((1 - reduce) * 100)} %.`,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Grâce des 7 bonnes réponses : essais 10, 11 et 12 UNIQUEMENT       */
+/* ------------------------------------------------------------------ */
+
+export const GRACE_ATTEMPT_MIN = 10;
+export const GRACE_ATTEMPT_MAX = 12;
+
+export function isGraceAttempt(attemptNumber: number): boolean {
+  return (
+    attemptNumber >= GRACE_ATTEMPT_MIN && attemptNumber <= GRACE_ATTEMPT_MAX
+  );
+}
+
+export const GRACE_ATTEMPT_LABEL = "essais 10, 11 et 12 uniquement";
+
 /** Auteur du jeu Vino-Esvi. */
 export const AUTHOR = {
   fullName: "Guy Landry Toukpo",

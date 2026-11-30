@@ -116,7 +116,8 @@ Tableau de bord → **« Ouvrir de nouvelles parties »** → **« Remettre les 
 | Groupes | 25 000 / 50 000 / 75 000 / 100 000 FCFA → **30 / 55 / 80 / 105 questions** (base + 5 bonus) |
 | Changement de groupe | Libre, puis verrouillé après 3 essais dans un groupe |
 | Bonne / mauvaise réponse | **stable** (jamais augmentée) / −1 000 F |
-| Grâce | 7 bonnes réponses consécutives = 2 erreurs sans perte |
+| Grâce | 7 bonnes réponses consécutives = 2 erreurs sans perte, **uniquement aux essais 10, 11 et 12** |
+| Bilan de fin de campagne | Affiché à la date de fin selon les essais joués : 12 essais → moyenne des 3 montants les plus élevés ; 10–11 → moyenne −50 % ; 8–9 → −55 % ; 6–7 → −60 % ; 4–5 → −65 % ; 2–3 → −70 % ; 1 seul → montant −75 % |
 | Questions bonus | **5 questions bonus incluses d'office** dans chaque partie (25→30, 50→55, 75→80, 100→105) |
 | Difficulté progressive | Par groupe : essai 1 = fondation (niveau « moyenne »), essai 2 = approfondi (« profonde »), essai 3 = exigeant (« exigeante ») |
 | Meilleur montant | Affiché après le nombre d'essais (participant) et à côté du cumulé (admin). **Ajustements : −50 % si 12 essais atteints, −15 % si moins de 6 essais** |

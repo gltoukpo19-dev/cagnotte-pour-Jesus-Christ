@@ -4,7 +4,13 @@ import { db } from "@/db";
 import { gameQuestions, games, participants, questions } from "@/db/schema";
 import { CampaignForm, ConfirmButton, CreateParticipantForm, LinkActions } from "@/components/admin/forms";
 import { newCampaignAction, resetParticipantAction } from "../actions";
-import { AMOUNT_GROUPS, RULES, applyBestAdjustment, findGroup } from "@/lib/constants";
+import {
+  AMOUNT_GROUPS,
+  RULES,
+  applyBestAdjustment,
+  buildCampaignReport,
+  findGroup,
+} from "@/lib/constants";
 import {
   formatDate,
   formatDateTime,
@@ -70,6 +76,9 @@ export default async function AdminDashboardPage({
     gamesByParticipant.set(game.participantId, list);
   }
 
+  const campaignEnded =
+    !!settings.campaignEndsAt &&
+    new Date(settings.campaignEndsAt).getTime() < Date.now();
   const totalPot = allGames
     .filter((game) => game.status === "completed")
     .reduce((sum, game) => sum + game.pot, 0);
@@ -267,7 +276,7 @@ export default async function AdminDashboardPage({
           </form>
         </div>
         <div className="scroll-area overflow-x-auto">
-          <table className="w-full min-w-[1150px] text-left text-xs">
+          <table className="w-full min-w-[1300px] text-left text-xs">
             <thead className="bg-night-950/70 text-[0.56rem] uppercase tracking-[0.12em] text-gold-200/55">
               <tr>
                 <th className="px-4 py-2.5">Participant</th>
@@ -276,6 +285,9 @@ export default async function AdminDashboardPage({
                 <th className="px-4 py-2.5">Essais</th>
                 <th className="px-4 py-2.5">Cumulé</th>
                 <th className="px-4 py-2.5">Meilleur</th>
+                <th className="px-4 py-2.5">
+                  Bilan fin campagne{campaignEnded ? "" : " (à la clôture)"}
+                </th>
                 <th className="px-4 py-2.5">Dernière partie</th>
                 <th className="px-4 py-2.5">Actions</th>
               </tr>
@@ -283,7 +295,7 @@ export default async function AdminDashboardPage({
             <tbody>
               {participantRows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gold-200/50">
+                  <td colSpan={9} className="px-4 py-8 text-center text-gold-200/50">
                     Aucun participant enregistré pour le moment.
                   </td>
                 </tr>
@@ -391,6 +403,29 @@ export default async function AdminDashboardPage({
                                 (brut {formatFcfa(raw)} · ajusté)
                               </p>
                             )}
+                          </div>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-4 py-3">
+                      {(() => {
+                        const playerGames = gamesByParticipant.get(participant.id) ?? [];
+                        if (!campaignEnded) return <span className="text-gold-200/35">—</span>;
+                        const report = buildCampaignReport(
+                          participant.attemptsUsed,
+                          playerGames.map((g) => g.pot),
+                        );
+                        return (
+                          <div>
+                            <p className="font-semibold text-gold-100">
+                              {formatFcfa(report.amount)}
+                            </p>
+                            <p
+                              className="max-w-[180px] text-[0.58rem] leading-snug text-gold-200/45"
+                              title={report.detail}
+                            >
+                              {report.label}
+                            </p>
                           </div>
                         );
                       })()}
