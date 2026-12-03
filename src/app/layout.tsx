@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { getActiveTheme } from "@/lib/game-engine";
+import { ALL_FONT_FAMILIES } from "@/lib/themes";
 
 export const metadata: Metadata = {
   title: {
@@ -42,15 +44,31 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // Thème actif (couleurs + polices) : change automatiquement à chaque
+  // nouvelle campagne décidée par l'administrateur.
+  let themeVars: Record<string, string> = {};
+  try {
+    const theme = await getActiveTheme();
+    themeVars = theme.vars;
+  } catch {
+    // En cas d'indisponibilité de la base au boot, garder le thème par défaut.
+  }
+
   return (
-    <html lang="fr">
+    <html lang="fr" style={themeVars}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          href={`https://fonts.googleapis.com/css2?family=${ALL_FONT_FAMILIES}&display=swap`}
         />
       </head>
       <body className="min-h-dvh antialiased">

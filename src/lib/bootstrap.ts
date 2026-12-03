@@ -20,8 +20,13 @@ const DDL_STATEMENTS: string[] = [
     pause_minutes integer NOT NULL DEFAULT 30,
     question_seconds integer NOT NULL DEFAULT 25,
     wait_days_after_failure integer NOT NULL DEFAULT 40,
+    amount_groups jsonb,
+    theme_index integer NOT NULL DEFAULT 0,
     updated_at timestamptz NOT NULL DEFAULT now()
   )`,
+  // Bases créées avant ces colonnes :
+  `ALTER TABLE settings ADD COLUMN IF NOT EXISTS amount_groups jsonb`,
+  `ALTER TABLE settings ADD COLUMN IF NOT EXISTS theme_index integer NOT NULL DEFAULT 0`,
   `CREATE TABLE IF NOT EXISTS participants (
     id serial PRIMARY KEY,
     first_name text NOT NULL,

@@ -23,6 +23,15 @@ export const settings = pgTable("settings", {
   pauseMinutes: integer("pause_minutes").notNull().default(30),
   questionSeconds: integer("question_seconds").notNull().default(25),
   waitDaysAfterFailure: integer("wait_days_after_failure").notNull().default(40),
+  /**
+   * Groupes de montants configurés par l'administrateur pour les prochaines
+   * campagnes : [{ amount, questions, title }].
+   */
+  amountGroups: jsonb("amount_groups").$type<
+    { amount: number; questions: number; title?: string }[]
+  >(),
+  /** Index du thème actif (couleurs + polices), qui tourne à chaque campagne. */
+  themeIndex: integer("theme_index").notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

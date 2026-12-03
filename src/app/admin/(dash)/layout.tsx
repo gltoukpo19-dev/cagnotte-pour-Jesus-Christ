@@ -5,7 +5,9 @@ import { Brand } from "@/components/Brand";
 import { AuthorLine } from "@/components/AuthorCredit";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { logoutAction } from "../actions";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { currentAdminSessionExpiry, isAdminAuthenticated } from "@/lib/admin-auth";
+import { formatDateTime } from "@/lib/format";
+import { getConfiguredGroups } from "@/lib/game-engine";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,8 @@ export default async function AdminDashboardLayout({
   if (!(await isAdminAuthenticated())) {
     redirect("/admin/login");
   }
+  const sessionExpiry = await currentAdminSessionExpiry();
+  const groups = await getConfiguredGroups();
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-5 sm:px-6">
@@ -26,6 +30,14 @@ export default async function AdminDashboardLayout({
           <span className="hidden chip sm:inline-flex">Espace protégé</span>
         </div>
         <div className="flex items-center gap-2">
+          {sessionExpiry && (
+            <span
+              className="chip hidden md:inline-flex"
+              title="Session signée valable 12 h. Après expiration, le code est redemandé."
+            >
+              🔒 Session jusqu&apos;à {formatDateTime(sessionExpiry)}
+            </span>
+          )}
           <Link
             href="/"
             className="btn-ghost !px-3 !py-1.5 !text-[0.7rem]"
@@ -47,7 +59,7 @@ export default async function AdminDashboardLayout({
       </header>
 
       <div className="mt-4">
-        <AdminNav />
+        <AdminNav groups={groups.map((g) => ({ amount: g.amount, short: g.short }))} />
       </div>
 
       <main className="mt-5">{children}</main>

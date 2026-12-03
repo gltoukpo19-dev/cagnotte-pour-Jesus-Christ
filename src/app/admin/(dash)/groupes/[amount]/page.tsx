@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { gameQuestions, games, participants, questions } from "@/db/schema";
-import { GROUP_AMOUNTS, RULES, difficultyLabel, findGroup } from "@/lib/constants";
+import { RULES, buildAmountGroup, difficultyLabel } from "@/lib/constants";
 import { formatDateTime, formatFcfa } from "@/lib/format";
-import { loadSettings } from "@/lib/game-engine";
+import { getConfiguredGroups, loadSettings } from "@/lib/game-engine";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +16,11 @@ export default async function AdminGroupPage({
 }) {
   const { amount } = await params;
   const groupAmount = Number(amount);
-  if (!GROUP_AMOUNTS.includes(groupAmount)) notFound();
-  const group = findGroup(groupAmount)!;
   const settings = await loadSettings();
+  const configuredGroups = await getConfiguredGroups();
+  const found = configuredGroups.find((g) => g.amount === groupAmount);
+  if (!found) notFound();
+  const group = found;
 
   const gameRows = await db
     .select({ game: games, participant: participants })

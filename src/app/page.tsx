@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { AuthorCard } from "@/components/AuthorCredit";
 import { JoinForm } from "@/components/home/JoinForm";
-import { AMOUNT_GROUPS, AUTHOR, RULES, TRIBE_NAMES } from "@/lib/constants";
+import { AUTHOR, RULES, TRIBE_NAMES, type AmountGroup } from "@/lib/constants";
+import { getConfiguredGroups } from "@/lib/game-engine";
 
 const steps = [
   {
@@ -55,7 +56,11 @@ const structuredData = {
     "Jeu biblique Vino-Esvi : 12 essais comme les 12 tribus d'Israël et des questions de profonde réflexion de la Genèse à l'Apocalypse.",
 };
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  // Groupes de montants configurés par l'administrateur (prochaine campagne).
+  const groups = await getConfiguredGroups();
   return (
     <div className="relative overflow-hidden">
       <script
@@ -176,7 +181,7 @@ export default function HomePage() {
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {AMOUNT_GROUPS.map((group, index) => (
+          {groups.map((group: AmountGroup, index: number) => (
             <article
               key={group.amount}
               className={`panel relative overflow-hidden rounded-3xl ring-1 ${group.ring} animate-fade-up`}

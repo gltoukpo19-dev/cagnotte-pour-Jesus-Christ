@@ -15,6 +15,7 @@ import {
 } from "@/lib/admin-auth";
 import { normalizeWhatsapp } from "@/lib/format";
 import { generateParticipantToken } from "@/lib/tokens";
+import { nextThemeIndex, THEMES } from "@/lib/themes";
 
 export type ActionState = { error?: string; success?: string } | null;
 
@@ -199,18 +200,91 @@ export async function newCampaignAction(): Promise<void> {
   await requireAdmin();
   const startedAt = new Date();
   const endsAt = new Date(startedAt.getTime() + 45 * 86_400_000);
+  // À chaque nouvelle campagne, le thème (couleurs + polices) tourne
+  // automatiquement pour offrir une nouvelle présentation aux participants.
+  const current = await db
+    .select({ themeIndex: settings.themeIndex })
+    .from(settings)
+    .where(eq(settings.id, 1))
+    .limit(1);
+  const nextTheme = nextThemeIndex(Number(current[0]?.themeIndex ?? 0));
   await db
     .update(settings)
     .set({
       campaignLabel: `Campagne Vino-Esvi — ${startedAt.toLocaleDateString("fr-FR")}`,
       campaignStartedAt: startedAt,
       campaignEndsAt: endsAt,
+      themeIndex: nextTheme,
       updatedAt: startedAt,
     })
     .where(eq(settings.id, 1));
   await db
     .update(participants)
     .set({ attemptsUsed: 0, blockedUntil: null });
+  refreshAdmin();
+}
+
+/**
+ * Enregistre les groupes de montants pour les prochaines campagnes.
+ * S'applique aux nouvelles parties ; les parties en cours gardent leur
+ * montant initial.
+ */
+export async function saveGroupsAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const raw = String(formData.get("groupsJson") ?? "");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { error: "Format des groupes invalide." };
+  }
+  if (!Array.isArray(parsed) || parsed.length < 2 || parsed.length > 6) {
+    return { error: "Prévoyez entre 2 et 6 groupes de montants." };
+  }
+  const seen = new Set<number>();
+  const groups: { amount: number; questions: number; title?: string }[] = [];
+  for (const item of parsed) {
+    const amount = Math.floor(Number((item as { amount?: unknown }).amount));
+    const questions = Math.floor(Number((item as { questions?: unknown }).questions));
+    const title = String((item as { title?: unknown }).title ?? "").trim().slice(0, 60);
+    if (!Number.isFinite(amount) || amount < 1000 || amount > 10_000_000) {
+      return { error: `Montant invalide : ${String((item as { amount?: unknown }).amount)}.` };
+    }
+    if (seen.has(amount)) {
+      return { error: `Le montant ${amount.toLocaleString("fr-FR")} FCFA est en double.` };
+    }
+    if (!Number.isFinite(questions) || questions < 5 || questions > 500) {
+      return { error: `Nombre de questions invalide pour ${amount.toLocaleString("fr-FR")} F (5 à 500).` };
+    }
+    seen.add(amount);
+    groups.push({ amount, questions, title: title || undefined });
+  }
+  groups.sort((a, b) => a.amount - b.amount);
+
+  await db
+    .update(settings)
+    .set({ amountGroups: groups, updatedAt: new Date() })
+    .where(eq(settings.id, 1));
+  refreshAdmin();
+  return {
+    success: `${groups.length} groupes enregistrés pour les prochaines campagnes : ${groups
+      .map((g) => `${g.amount.toLocaleString("fr-FR")} F (${g.questions} q.)`)
+      .join(" · ")}.`,
+  };
+}
+
+/** Change le thème (couleurs + polices) affiché aux participants. */
+export async function saveThemeAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const index = Number(formData.get("themeIndex") ?? 0);
+  if (!Number.isFinite(index)) return;
+  await db
+    .update(settings)
+    .set({ themeIndex: ((index % THEMES.length) + THEMES.length) % THEMES.length, updatedAt: new Date() })
+    .where(eq(settings.id, 1));
   refreshAdmin();
 }
 

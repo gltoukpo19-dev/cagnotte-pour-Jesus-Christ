@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type {
   AnswerResult,
   GameView,
   PlayState,
   QuestionView,
 } from "@/lib/game-engine";
-import type { CampaignReport, GroupProgress } from "@/lib/constants";
-import { AMOUNT_GROUPS, AUTHOR, RULES, TRIBE_NAMES, findGroup } from "@/lib/constants";
+import type { AmountGroup, CampaignReport, GroupProgress } from "@/lib/constants";
+import { AUTHOR, RULES, TRIBE_NAMES } from "@/lib/constants";
 import { formatDate, formatDateTime, formatFcfa, initials } from "@/lib/format";
 import { Brand, BrandMark } from "@/components/Brand";
 import {
@@ -20,6 +20,15 @@ import {
   StatTile,
   TimerRing,
 } from "./game-ui";
+
+/** Groupes de montants configurés (lus en base), partagés à tout le client. */
+const GroupsContext = createContext<AmountGroup[]>([]);
+function useAmountGroups(): AmountGroup[] {
+  return useContext(GroupsContext);
+}
+function findIn(groups: AmountGroup[], amount: number): AmountGroup | undefined {
+  return groups.find((g) => g.amount === amount) ?? groups[0];
+}
 
 const CATEGORY_STYLE: Record<string, { icon: string; className: string }> = {
   reflexion: {
@@ -254,6 +263,7 @@ export function GameExperience({
   const isBlocked = Boolean(blockedUntil && blockedUntil.getTime() > Date.now());
 
   return (
+    <GroupsContext.Provider value={state.amountGroups}>
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-3 pb-10 pt-4 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Brand compact />
@@ -411,6 +421,7 @@ export function GameExperience({
         </p>
       </footer>
     </div>
+    </GroupsContext.Provider>
   );
 }
 
@@ -462,6 +473,7 @@ function CampaignReportScreen({
   attemptsUsed: number;
   limit: number;
 }) {
+  const groups = useAmountGroups();
   return (
     <div className="mx-auto max-w-2xl animate-rise">
       <div className="panel panel-gold overflow-hidden rounded-3xl">
@@ -507,7 +519,7 @@ function CampaignReportScreen({
                     className="flex items-center justify-between rounded-lg border border-gold-400/12 bg-night-950/40 px-3 py-2 text-xs text-gold-100/70"
                   >
                     <span>
-                      Partie #{item.id} · {findGroup(item.amount)?.short} F
+                      Partie #{item.id} · {findIn(groups, item.amount)?.short} F
                     </span>
                     <span className="font-semibold text-gold-100">
                       {formatFcfa(item.pot)}
@@ -595,7 +607,8 @@ function SeriesScreen({
   onContinue: () => void;
   onPause: () => void;
 }) {
-  const group = findGroup(game.amount);
+  const groups = useAmountGroups();
+  const group = findIn(groups, game.amount);
   const series = Math.floor(game.answeredCount / RULES.answersPerSeries);
   return (
     <div className="mx-auto max-w-3xl animate-rise">
@@ -685,8 +698,9 @@ function PlayScreen({
   attemptInGroup: number;
   difficulty: string;
 }) {
+  const groups = useAmountGroups();
   const category = CATEGORY_STYLE[question.category] ?? CATEGORY_STYLE.reflexion;
-  const group = findGroup(game.amount);
+  const group = findIn(groups, game.amount);
   const progress = Math.min(
     100,
     (game.answeredCount / Math.max(1, game.questionsTarget)) * 100,
@@ -877,6 +891,7 @@ function FeedbackScreen({
   onNext: () => void;
   busy: boolean;
 }) {
+  const groups = useAmountGroups();
   const isCorrect = feedback.correct;
   return (
     <div className="mx-auto max-w-3xl animate-rise">
@@ -987,7 +1002,7 @@ function FeedbackScreen({
             <p className="text-[0.68rem] text-gold-200/55">
               Rappel : {RULES.graceThreshold} bonnes réponses consécutives
               ouvrent {RULES.graceShieldsPerGrant} grâces uniquement aux essais
-              10 à 12. Groupe {findGroup(groupAmount)?.label ?? ""} · Essai{" "}
+              10 à 12. Groupe {findIn(groups, groupAmount)?.label ?? ""} · Essai{" "}
               {attemptUsed}/{RULES.maxAttempts}.
             </p>
           )}
@@ -1029,7 +1044,8 @@ function LobbyScreen({
   onStart: (amount: number) => void;
   onCancel: () => void;
 }) {
-  const pending = pendingGroup ? findGroup(pendingGroup) : null;
+  const groups = useAmountGroups();
+  const pending = pendingGroup ? findIn(groups, pendingGroup) : null;
   return (
     <div className="space-y-5 animate-fade-up">
       <section className="panel panel-gold relative overflow-hidden rounded-3xl p-5 sm:p-7">
@@ -1084,7 +1100,7 @@ function LobbyScreen({
               <h2 className="mt-1 font-display text-lg text-gold-100">
                 {formatFcfa(lastFinished.pot)}{" "}
                 <span className="text-xs font-normal text-gold-200/60">
-                  — groupe {findGroup(lastFinished.amount)?.label}
+                  — groupe {findIn(groups, lastFinished.amount)?.label}
                 </span>
               </h2>
               <p className="mt-1 text-[0.7rem] text-gold-100/60">
@@ -1105,7 +1121,7 @@ function LobbyScreen({
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {AMOUNT_GROUPS.map((group) => (
+        {groups.map((group: AmountGroup) => (
           <GroupColumn
             key={group.amount}
             group={group}
@@ -1141,7 +1157,7 @@ function LobbyScreen({
               </thead>
               <tbody>
                 {state.history.map((item) => {
-                  const itemGroup = findGroup(item.amount);
+                  const itemGroup = findIn(groups, item.amount);
                   return (
                     <tr
                       key={item.id}

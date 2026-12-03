@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AMOUNT_GROUPS } from "@/lib/constants";
 
-const links = [
-  { href: "/admin", label: "Tableau de bord" },
-  ...AMOUNT_GROUPS.map((group) => ({
-    href: `/admin/groupes/${group.amount}`,
-    label: `${group.short} F`,
-  })),
-  { href: "/admin/questions", label: "Banque de questions" },
-  { href: "/admin/guide", label: "Procédures du jeu" },
-];
-
-export function AdminNav() {
+export function AdminNav({
+  groups,
+}: {
+  groups: { amount: number; short: string }[];
+}) {
   const pathname = usePathname();
+  const links = [
+    { href: "/admin", label: "Tableau de bord" },
+    ...groups.map((group) => ({
+      href: `/admin/groupes/${group.amount}`,
+      label: `${group.short} F`,
+    })),
+    { href: "/admin/questions", label: "Banque de questions" },
+    { href: "/admin/guide", label: "Procédures du jeu" },
+  ];
+
   return (
     <nav className="flex gap-1.5 overflow-x-auto pb-1">
       {links.map((link) => {

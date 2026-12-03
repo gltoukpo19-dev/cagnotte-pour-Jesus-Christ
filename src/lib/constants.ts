@@ -96,6 +96,90 @@ export const AMOUNT_GROUPS: AmountGroup[] = [
 
 export const GROUP_AMOUNTS = AMOUNT_GROUPS.map((g) => g.amount);
 
+/** Style visuel d'une colonne de groupe, attribué selon sa position. */
+export type GroupStyle = Pick<
+  AmountGroup,
+  "emoji" | "ring" | "gradient" | "badge" | "accent" | "bar"
+>;
+
+export const GROUP_STYLES: GroupStyle[] = AMOUNT_GROUPS.map((group) => ({
+  emoji: group.emoji,
+  ring: group.ring,
+  gradient: group.gradient,
+  badge: group.badge,
+  accent: group.accent,
+  bar: group.bar,
+}));
+
+/** Groupe tel que stocké en base (modifiable par l'administrateur). */
+export type StoredGroup = {
+  amount: number;
+  questions: number;
+  title?: string;
+};
+
+/**
+ * Construit un AmountGroup complet (avec style) à partir d'un groupe stocké.
+ * Le style dépend de la position : les colonnes restent toujours bien colorées.
+ */
+export function buildAmountGroup(
+  index: number,
+  stored: StoredGroup,
+): AmountGroup {
+  const style = GROUP_STYLES[index % GROUP_STYLES.length];
+  const amount = Math.max(1000, Math.floor(stored.amount));
+  const questions = Math.max(5, Math.floor(stored.questions));
+  return {
+    amount,
+    questions,
+    total: questions + RULES.maxBonusQuestions,
+    slug: String(amount),
+    label: `${amount.toLocaleString("fr-FR")} FCFA`,
+    short: amount.toLocaleString("fr-FR"),
+    title:
+      stored.title?.trim() ||
+      ["Sème de la foi", "Foi affermie", "Héritage de la promesse", "Couronne de gloire", "Lumière montante", "Trésor céleste"][index % 6],
+    subtitle: `${questions} questions + ${RULES.maxBonusQuestions} bonus = ${questions + RULES.maxBonusQuestions} · ${amount.toLocaleString("fr-FR")} FCFA pour la gloire de Dieu`,
+    verse: AMOUNT_GROUPS[index % AMOUNT_GROUPS.length].verse,
+    ...style,
+  };
+}
+
+/**
+ * Valide et normalise les groupes lus en base. Retourne les groupes par
+ * défaut si la valeur est invalide.
+ */
+export function normalizeAmountGroups(raw: unknown): AmountGroup[] {
+  if (!Array.isArray(raw) || raw.length < 2 || raw.length > 6) {
+    return AMOUNT_GROUPS;
+  }
+  const seen = new Set<number>();
+  const groups: AmountGroup[] = [];
+  for (const item of raw) {
+    const amount = Number((item as StoredGroup)?.amount);
+    const questions = Number((item as StoredGroup)?.questions);
+    if (
+      !Number.isFinite(amount) ||
+      !Number.isFinite(questions) ||
+      amount < 1000 ||
+      questions < 5 ||
+      questions > 500 ||
+      seen.has(amount)
+    ) {
+      return AMOUNT_GROUPS;
+    }
+    seen.add(amount);
+    groups.push(
+      buildAmountGroup(groups.length, {
+        amount,
+        questions,
+        title: (item as StoredGroup)?.title,
+      }),
+    );
+  }
+  return groups;
+}
+
 /**
  * Difficulté progressive selon le numéro d'essai dans le groupe :
  * essai 1 → « moyenne » d'abord, essai 2 → « profonde », essai 3 → « exigeante ».

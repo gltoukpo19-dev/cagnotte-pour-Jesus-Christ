@@ -5,11 +5,11 @@ import { gameQuestions, games, participants, questions } from "@/db/schema";
 import { CampaignForm, ConfirmButton, CreateParticipantForm, LinkActions } from "@/components/admin/forms";
 import { newCampaignAction, resetParticipantAction } from "../actions";
 import {
-  AMOUNT_GROUPS,
   RULES,
   applyBestAdjustment,
   buildCampaignReport,
   findGroup,
+  type AmountGroup,
 } from "@/lib/constants";
 import {
   formatDate,
@@ -17,7 +17,9 @@ import {
   formatFcfa,
   toDatetimeLocal,
 } from "@/lib/format";
-import { loadSettings } from "@/lib/game-engine";
+import { getConfiguredGroups, loadSettings } from "@/lib/game-engine";
+import { AppearanceEditor } from "@/components/admin/AppearanceEditor";
+import { THEMES } from "@/lib/themes";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,9 @@ export default async function AdminDashboardPage({
   const { q } = await searchParams;
   const search = (q ?? "").trim();
   const settings = await loadSettings();
+  const configuredGroups = await getConfiguredGroups();
+  const themeIndex = settings.themeIndex ?? 0;
+  const activeTheme = THEMES[themeIndex % THEMES.length];
 
   const participantWhere = search
     ? or(
@@ -151,6 +156,33 @@ export default async function AdminDashboardPage({
         </div>
       </section>
 
+      <section className="panel panel-gold rounded-3xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg text-gold-100">
+              Apparence & groupes de la prochaine campagne
+            </h2>
+            <p className="mt-1 text-xs text-gold-100/55">
+              Thème actif :{" "}
+              <strong className="text-gold-200">{activeTheme.label}</strong> (
+              {activeTheme.displayFont} / {activeTheme.bodyFont}). Il tourne
+              automatiquement à chaque nouvelle campagne.
+            </p>
+          </div>
+          <span className="chip">{configuredGroups.length} groupes configurés</span>
+        </div>
+        <div className="mt-4">
+          <AppearanceEditor
+            currentThemeIndex={themeIndex}
+            groups={(settings.amountGroups ?? configuredGroups.map((g) => ({
+              amount: g.amount,
+              questions: g.questions,
+              title: g.title,
+            }))) as { amount: number; questions: number; title?: string }[]}
+          />
+        </div>
+      </section>
+
       <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
         <section className="panel rounded-3xl p-5">
           <h2 className="font-display text-lg text-gold-100">
@@ -184,6 +216,10 @@ export default async function AdminDashboardPage({
             <li>✦ Les compteurs de groupe (3 essais) repartent à zéro.</li>
             <li>✦ La date de fin est fixée à 45 jours, modifiable ensuite.</li>
             <li>✦ Les liens WhatsApp restent valables.</li>
+            <li>
+              ✦ <strong className="text-gold-200">Le thème (couleurs + polices)
+              tourne automatiquement</strong> vers le suivant.
+            </li>
           </ul>
           <form action={newCampaignAction} className="mt-4">
             <ConfirmButton
@@ -214,7 +250,7 @@ export default async function AdminDashboardPage({
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {AMOUNT_GROUPS.map((group) => {
+        {configuredGroups.map((group: AmountGroup) => {
           const groupGames = allGames.filter(
             (game) => game.groupAmount === group.amount,
           );

@@ -25,19 +25,21 @@ import {
 import {
   AMOUNT_GROUPS,
   DIFFICULTY_BY_ATTEMPT,
-  GROUP_AMOUNTS,
   RULES,
   applyBestAdjustment,
   buildCampaignReport,
   difficultyLabel,
   findGroup,
   isGraceAttempt,
+  normalizeAmountGroups,
+  type AmountGroup,
   type CampaignReport,
   type GroupProgress,
 } from "./constants";
 import { getRawBestPot } from "./migrate";
 import { QUESTION_CATEGORY_LABELS } from "./questions";
 import { ensureSeeded } from "./seed";
+import { getTheme } from "./themes";
 
 export class GameRuleError extends Error {
   code: string;
@@ -120,6 +122,8 @@ export type PlayState = {
   attempts: { used: number; remaining: number; limit: number };
   blockedUntil: string | null;
   groups: GroupProgress[];
+  /** Groupes de montants configurés (styles inclus) pour l'affichage. */
+  amountGroups: AmountGroup[];
   /** Montants dont les 3 essais sont épuisés (4e tentative proposée ailleurs). */
   exhaustedGroups: number[];
   game: GameView | null;
@@ -143,6 +147,21 @@ export type PlayState = {
 function toDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
   return value instanceof Date ? value : new Date(value);
+}
+
+/**
+ * Groupes de montants configurés par l'administrateur (lus en base).
+ * Retombe sur les groupes par défaut si rien n'est configuré.
+ */
+export async function getConfiguredGroups(): Promise<AmountGroup[]> {
+  const setting = await loadSettings();
+  return normalizeAmountGroups(setting.amountGroups);
+}
+
+/** Thème actif (couleurs + polices) lu en base. */
+export async function getActiveTheme() {
+  const setting = await loadSettings();
+  return getTheme(setting.themeIndex ?? 0);
 }
 
 export async function loadSettings(): Promise<Setting> {
@@ -248,7 +267,8 @@ export async function getGroupProgress(
   const counts = new Map<number, number>();
   for (const row of rows) counts.set(row.amount, Number(row.total));
 
-  return AMOUNT_GROUPS.map((group) => {
+  const groups = await getConfiguredGroups();
+  return groups.map((group) => {
     const attempts = counts.get(group.amount) ?? 0;
     return {
       amount: group.amount,
@@ -602,6 +622,7 @@ export async function getPlayState(token: string): Promise<PlayState> {
       ? new Date(participant.blockedUntil).toISOString()
       : null,
     groups: progress,
+    amountGroups: await getConfiguredGroups(),
     exhaustedGroups,
     game: freshGame ? gameToView(freshGame) : null,
     question,
@@ -642,10 +663,11 @@ export async function startGame(token: string, amount: number): Promise<PlayStat
   if (!participant) {
     throw new GameRuleError("INVALID_TOKEN", "Ce lien de jeu est invalide.", 404);
   }
-  if (!GROUP_AMOUNTS.includes(amount)) {
+  const setting = await loadSettings();
+  const groups = await getConfiguredGroups();
+  if (!groups.some((group) => group.amount === amount)) {
     throw new GameRuleError("INVALID_GROUP", "Choisissez un groupe de montant proposé.", 400);
   }
-  const setting = await loadSettings();
   const campaignEndsAt = toDate(setting.campaignEndsAt);
   if (campaignEndsAt && campaignEndsAt.getTime() < Date.now()) {
     throw new GameRuleError(
@@ -688,7 +710,7 @@ export async function startGame(token: string, amount: number): Promise<PlayStat
     toDate(setting.campaignStartedAt),
   );
 
-  const group = findGroup(amount);
+  const group = groups.find((item) => item.amount === amount);
   if (!group) {
     throw new GameRuleError("INVALID_GROUP", "Groupe de montant inconnu.", 400);
   }
@@ -775,6 +797,7 @@ async function getPlayStateWith(
       ? new Date(participant.blockedUntil).toISOString()
       : null,
     groups: progress,
+    amountGroups: await getConfiguredGroups(),
     exhaustedGroups: findExhaustedGroups(progress),
     game: gameToView(game),
     question,

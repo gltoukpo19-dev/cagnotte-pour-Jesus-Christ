@@ -101,12 +101,14 @@
     font-family: var(--font-sans);
     background-color: var(--color-night-950);
     color: var(--color-gold-100);
+    /* Les dégradés utilisent des variables afin que le thème actif
+       (défini en ligne sur <html>) recolore tout le site. */
     background-image:
-      radial-gradient(ellipse 80% 55% at 50% -10%, rgba(237, 192, 99, 0.22), transparent 65%),
-      radial-gradient(ellipse 60% 50% at 8% 20%, rgba(90, 47, 196, 0.35), transparent 70%),
-      radial-gradient(ellipse 55% 45% at 95% 12%, rgba(168, 50, 79, 0.28), transparent 70%),
-      radial-gradient(ellipse 70% 60% at 50% 105%, rgba(217, 161, 58, 0.18), transparent 70%),
-      linear-gradient(180deg, #050214 0%, #0a0524 45%, #06021a 100%);
+      radial-gradient(ellipse 80% 55% at 50% -10%, var(--bg-hero, rgba(237, 192, 99, 0.22)), transparent 65%),
+      radial-gradient(ellipse 60% 50% at 8% 20%, var(--bg-b, rgba(90, 47, 196, 0.35)), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 95% 12%, var(--bg-c, rgba(168, 50, 79, 0.28)), transparent 70%),
+      radial-gradient(ellipse 70% 60% at 50% 105%, var(--bg-d, rgba(217, 161, 58, 0.18)), transparent 70%),
+      linear-gradient(180deg, var(--color-night-950) 0%, var(--color-night-900) 45%, var(--color-night-950) 100%);
     background-attachment: fixed;
     min-height: 100dvh;
   }

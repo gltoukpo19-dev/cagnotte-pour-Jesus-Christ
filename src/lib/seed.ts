@@ -1,8 +1,9 @@
-import { count } from "drizzle-orm";
+import { count, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { participants, questions, settings } from "@/db/schema";
 import { ensureTables } from "./bootstrap";
-import { RULES } from "./constants";
+import { AMOUNT_GROUPS, RULES } from "./constants";
 import { cancelFourthAttempts, migrateNiveauOnePots } from "./migrate";
 import { bankQuestions } from "./questions";
 
@@ -47,6 +48,19 @@ async function runSeed(): Promise<void> {
       waitDaysAfterFailure: RULES.waitDaysAfterFailure,
     })
     .onConflictDoNothing();
+
+  // Groupes de montants par défaut + thème initial, si jamais configurés.
+  await db
+    .update(settings)
+    .set({
+      amountGroups: AMOUNT_GROUPS.map((group) => ({
+        amount: group.amount,
+        questions: group.questions,
+        title: group.title,
+      })),
+      themeIndex: 0,
+    })
+    .where(and(eq(settings.id, 1), isNull(settings.amountGroups)));
 
   const questionCount = await db.select({ total: count() }).from(questions);
   if (Number(questionCount[0]?.total ?? 0) < bankQuestions.length) {
