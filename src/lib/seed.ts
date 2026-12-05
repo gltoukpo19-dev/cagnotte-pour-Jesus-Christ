@@ -6,6 +6,7 @@ import { ensureTables } from "./bootstrap";
 import { AMOUNT_GROUPS, RULES } from "./constants";
 import { cancelFourthAttempts, migrateNiveauOnePots } from "./migrate";
 import { bankQuestions } from "./questions";
+import { QUESTION_IMAGES } from "./question-pools/images";
 
 /** Jeton de démonstration : permet de tester le jeu immédiatement. */
 export const DEMO_TOKEN = "demo-vino-esvi-2026";
@@ -80,6 +81,23 @@ async function runSeed(): Promise<void> {
         })),
       )
       .onConflictDoNothing();
+  }
+
+  // Les images des questions « à identifier » sont embarquées en data-URI :
+  // on remplace les anciens chemins /images/... par les data-URI embarquées.
+  const legacyImagePaths: Record<string, string> = {
+    "/images/signe-buisson-ardent.jpg": QUESTION_IMAGES.buisson,
+    "/images/signe-tables-loi.jpg": QUESTION_IMAGES.tables,
+    "/images/signe-chandelier-or.jpg": QUESTION_IMAGES.chandelier,
+    "/images/signe-arbre-moutarde.jpg": QUESTION_IMAGES.moutarde,
+    "/images/signe-corbeille-roseaux.jpg": QUESTION_IMAGES.corbeille,
+    "/images/signe-parchemin-seaux.jpg": QUESTION_IMAGES.parchemin,
+  };
+  for (const [path, uri] of Object.entries(legacyImagePaths)) {
+    await db
+      .update(questions)
+      .set({ imageUrl: uri })
+      .where(eq(questions.imageUrl, path));
   }
 
   const participantCount = await db.select({ total: count() }).from(participants);

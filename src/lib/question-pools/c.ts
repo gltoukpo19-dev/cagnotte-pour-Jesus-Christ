@@ -1,4 +1,5 @@
 import type { BankQuestion } from "./a";
+import { QUESTION_IMAGES } from "./images";
 
 /**
  * Textes de début ou de fin de verset non identifiés : le participant doit
@@ -265,7 +266,7 @@ export const poolD: BankQuestion[] = [
     correctIndex: 0,
     explanation:
       "« Le buisson brûlait, sans se consumer… Dieu l'appela du milieu du buisson » (Exode 3:2-4).",
-    imageUrl: "/images/signe-buisson-ardent.jpg",
+    imageUrl: QUESTION_IMAGES.buisson,
     level: "moyenne",
   },
   {
@@ -282,7 +283,7 @@ export const poolD: BankQuestion[] = [
     correctIndex: 0,
     explanation:
       "« Il donna à Moïse deux tables de pierre, écrites du doigt de Dieu » (Exode 31:18), remplacées après la rupture des premières (Exode 34:1).",
-    imageUrl: "/images/signe-tables-loi.jpg",
+    imageUrl: QUESTION_IMAGES.tables,
     level: "moyenne",
   },
   {
@@ -299,7 +300,7 @@ export const poolD: BankQuestion[] = [
     correctIndex: 0,
     explanation:
       "« Tu feras un chandelier d'or pur… avec ses sept lampes, afin qu'elles éclairent devant lui » (Exode 25:31, 37).",
-    imageUrl: "/images/signe-chandelier-or.jpg",
+    imageUrl: QUESTION_IMAGES.chandelier,
     level: "profonde",
   },
   {
@@ -316,7 +317,7 @@ export const poolD: BankQuestion[] = [
     correctIndex: 0,
     explanation:
       "« Le royaume des cieux est semblable à un grain de sénevé… il devient un arbre » (Matthieu 13:31-32).",
-    imageUrl: "/images/signe-arbre-moutarde.jpg",
+    imageUrl: QUESTION_IMAGES.moutarde,
     level: "moyenne",
   },
   {
@@ -333,7 +334,7 @@ export const poolD: BankQuestion[] = [
     correctIndex: 0,
     explanation:
       "« Elle le mit dans un panier de jonc, qu'elle déposa sur le bord du Nil, parmi les roseaux » (Exode 2:3).",
-    imageUrl: "/images/signe-corbeille-roseaux.jpg",
+    imageUrl: QUESTION_IMAGES.corbeille,
     level: "moyenne",
   },
   {
@@ -350,7 +351,7 @@ export const poolD: BankQuestion[] = [
     correctIndex: 0,
     explanation:
       "« Personne… n'était capable d'ouvrir le livre… Ne pleure point ; voici, le lion de la tribu de Juda a vaincu » (Apocalypse 5:3-5).",
-    imageUrl: "/images/signe-parchemin-seaux.jpg",
+    imageUrl: QUESTION_IMAGES.parchemin,
     level: "profonde",
   },
 ];

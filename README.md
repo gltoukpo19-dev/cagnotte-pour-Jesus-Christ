@@ -120,7 +120,7 @@ Tableau de bord → **« Ouvrir de nouvelles parties »** → **« Remettre les 
 | Bilan de fin de campagne | Affiché à la date de fin selon les essais joués : 12 essais → moyenne des 3 montants les plus élevés ; 10–11 → moyenne −50 % ; 8–9 → −55 % ; 6–7 → −60 % ; 4–5 → −65 % ; 2–3 → −70 % ; 1 seul → montant −75 % |
 | Questions bonus | **5 questions bonus incluses d'office** dans chaque partie (25→30, 50→55, 75→80, 100→105) |
 | Anti-répétition | Une question déjà posée à un participant ne revient **jamais identique** dans un nouveau groupe : exclue tant que possible, sinon servie comme « 🔁 révision » (nouvelle forme, propositions remélangées) |
-| Logo | Logo officiel (chapelet, croix, « 1 Pierre 1:3 / VINO-ESVI ») : `public/images/logo-vino-esvi.png`, affiché en en-tête, accueil et connexion admin |
+| Logo | **Crucifix en SVG inline** (`src/components/CrucifixLogo.tsx`) : aucun fichier externe, rendu garanti partout. Fond du héros en SVG (`HeroGlow`), images des questions embarquées en data-URI (`src/lib/question-pools/images.ts`) |
 | Difficulté progressive | Par groupe : essai 1 = fondation (niveau « moyenne »), essai 2 = approfondi (« profonde »), essai 3 = exigeant (« exigeante ») |
 | Meilleur montant | Affiché après le nombre d'essais (participant) et à côté du cumulé (admin). **Ajustements : −50 % si 12 essais atteints, −15 % si moins de 6 essais** |
 | Migration niveau 1 | Au démarrage, les cagnottes des parties de niveau 1 (1ᵉʳ essai du groupe, écoulées ou en cours) sont recalculées selon la règle en vigueur (jamais au-dessus du montant initial) |
