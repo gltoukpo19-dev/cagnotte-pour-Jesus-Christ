@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 
+/** Icône SVG de secours (petites tailles, favicon). */
 export function BrandMark({ size = 44 }: { size?: number }) {
   return (
     <svg
@@ -34,6 +36,29 @@ export function BrandMark({ size = 44 }: { size?: number }) {
   );
 }
 
+/** Logo officiel Vino-Esvi (chapelet, croix, « 1 Pierre 1:3 »). */
+export function LogoImage({
+  size = 48,
+  rounded = true,
+}: {
+  size?: number;
+  rounded?: boolean;
+}) {
+  return (
+    <Image
+      src="/images/logo-vino-esvi.png"
+      alt="Logo Vino-Esvi — chapelet et croix, 1 Pierre 1:3"
+      width={size}
+      height={size}
+      priority
+      className={`shrink-0 object-cover ${
+        rounded ? "rounded-full ring-1 ring-gold-400/40" : ""
+      } drop-shadow-[0_0_16px_rgba(237,192,99,0.35)]`}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
 export function Brand({
   subtitle = "Vie Nouvelle Espérance Vivante",
   href = "/",
@@ -45,14 +70,14 @@ export function Brand({
 }) {
   return (
     <Link href={href} className="group inline-flex items-center gap-3">
-      <BrandMark size={compact ? 36 : 46} />
+      <LogoImage size={compact ? 40 : 52} />
       <span className="leading-tight">
         <span className="block font-display text-lg font-semibold tracking-[0.22em] text-gold-200 group-hover:text-gold-100 sm:text-xl">
           VINO-ESVI
         </span>
         {!compact && (
           <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-gold-200/55">
-            {subtitle}
+            {subtitle} · 1 Pierre 1:3
           </span>
         )}
       </span>

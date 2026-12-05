@@ -85,6 +85,8 @@ export type QuestionView = {
   category: string;
   categoryLabel: string;
   prompt: string;
+  /** true si le thème a déjà été posé à ce participant (servi en révision). */
+  reused: boolean;
   reference: string;
   imageUrl: string | null;
   options: string[];
@@ -412,7 +414,15 @@ async function pickQuestion(participantId: number, gameId: number, position: num
   const picked = candidates[Math.floor(Math.random() * candidates.length)];
 
   const rows = await db.select().from(questions).where(eq(questions.id, picked.id)).limit(1);
-  return rows[0];
+  const question = rows[0];
+  if (!question) {
+    throw new GameRuleError("NO_QUESTIONS", "Aucune question disponible.", 500);
+  }
+  // Déjà posée à ce participant (dans un groupe précédent ou un autre essai) :
+  // on la marque « reused » pour la présenter sous une forme revue, jamais
+  // exactement identique (les propositions sont de toute façon remélangées).
+  const reused = fresh.has(question.id);
+  return { question, reused };
 }
 
 async function buildQuestionView(
@@ -422,6 +432,7 @@ async function buildQuestionView(
   question: Question,
   servedAt: Date,
   setting: Setting,
+  reused = false,
 ): Promise<QuestionView> {
   const seconds = setting.questionSeconds || RULES.questionSeconds;
   const order = getShuffleOrder(game.id, gameQuestionId, question.options.length);
@@ -432,7 +443,13 @@ async function buildQuestionView(
     total: game.questionsTarget,
     category: question.category,
     categoryLabel: QUESTION_CATEGORY_LABELS[question.category] ?? "Question biblique",
-    prompt: question.prompt,
+    // Jamais exactement la même façon : une question déjà posée dans un groupe
+    // précédent est servie comme « révision » sous une nouvelle présentation
+    // (propositions remélangées + amorce différente).
+    prompt: reused
+      ? `🔁 Révision du thème, sous une nouvelle forme — ${question.prompt}`
+      : question.prompt,
+    reused,
     reference: question.reference,
     imageUrl: question.imageUrl,
     options: order.map((index) => question.options[index]),
@@ -482,10 +499,8 @@ async function serveNextQuestion(
       .where(eq(gameQuestions.gameId, game.id))
       .then((rows) => Number(rows[0]?.total ?? 0))) + 1;
 
-  const question = await pickQuestion(participantId, game.id, position);
-  if (!question) {
-    throw new GameRuleError("NO_QUESTIONS", "Aucune question disponible.", 500);
-  }
+  const picked = await pickQuestion(participantId, game.id, position);
+  const { question, reused } = picked;
   const inserted = await db
     .insert(gameQuestions)
     .values({ gameId: game.id, questionId: question.id, position, servedAt: new Date() })
@@ -498,6 +513,7 @@ async function serveNextQuestion(
     question,
     new Date(row.servedAt),
     setting,
+    reused,
   );
   return { game, question: view };
 }

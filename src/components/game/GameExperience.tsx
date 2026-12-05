@@ -413,7 +413,8 @@ export function GameExperience({
           Vino-Esvi · Vie Nouvelle Espérance Vivante
         </p>
         <p className="text-[0.6rem] text-gold-200/30">
-          « Que tout ce qui respire loue l&apos;Éternel ! » — Psaume 150:6
+          « Béni soit Dieu, le Père de notre Seigneur Jésus-Christ ! » — 1 Pierre
+          1:3 · « Que tout ce qui respire loue l&apos;Éternel ! » — Psaume 150:6
         </p>
         <p className="text-[0.6rem] text-gold-200/40">
           Auteur du jeu :{" "}
@@ -717,6 +718,14 @@ function PlayScreen({
               <span aria-hidden="true">{category.icon}</span>
               {question.categoryLabel}
             </span>
+            {question.reused && (
+              <span
+                className="chip !border-sky-300/40 !bg-sky-400/10 !text-[0.58rem] !text-sky-100"
+                title="Thème déjà abordé dans un essai précédent : présenté ici sous une nouvelle forme (jamais exactement identique)"
+              >
+                🔁 révision — nouvelle forme
+              </span>
+            )}
             <span className="chip !text-[0.58rem]">
               Essai {attemptsUsed}/{RULES.maxAttempts}
             </span>

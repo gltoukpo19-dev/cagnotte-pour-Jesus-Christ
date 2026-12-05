@@ -1,5 +1,5 @@
 import { AUTHOR } from "@/lib/constants";
-import { BrandMark } from "./Brand";
+import { LogoImage } from "./Brand";
 
 /** Signature discrète utilisée dans les pieds de page (jeu, administration, accueil). */
 export function AuthorLine({ className = "" }: { className?: string }) {
@@ -28,7 +28,7 @@ export function AuthorCard() {
               {AUTHOR.initials}
             </div>
             <span className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-gold-400/40 bg-night-950">
-              <BrandMark size={24} />
+              <LogoImage size={28} />
             </span>
           </div>
 

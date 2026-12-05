@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BrandMark } from "@/components/Brand";
+import { LogoImage } from "@/components/Brand";
 import { AuthorLine } from "@/components/AuthorCredit";
 import { LoginForm } from "@/components/admin/forms";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
@@ -16,7 +16,7 @@ export default async function AdminLoginPage() {
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-12">
       <div className="panel panel-gold w-full p-7 animate-rise">
         <div className="flex flex-col items-center text-center">
-          <BrandMark size={60} />
+          <LogoImage size={84} />
           <p className="mt-4 chip">Espace réservé</p>
           <h1 className="mt-3 font-display text-2xl text-gold-100">
             Administration Vino-Esvi

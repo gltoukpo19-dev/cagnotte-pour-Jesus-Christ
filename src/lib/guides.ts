@@ -66,6 +66,17 @@ export const adminTab: GuideTab = {
       note: "La date de fin concerne les nouvelles parties. Une partie déjà ouverte peut être terminée par le participant.",
     },
     {
+      id: "adm-2b",
+      title: "Modifier les groupes de montants et l'apparence",
+      detail:
+        "Carte « Apparence & groupes de la prochaine campagne » : vous pouvez changer les montants/questions (2 à 6 groupes) et choisir le thème (couleurs + polices).",
+      bullets: [
+        "Les nouveaux groupes s'appliquent aux prochaines campagnes/parties ; les parties en cours gardent leur montant.",
+        "À chaque « nouvelle campagne », le thème tourne automatiquement au suivant (4 thèmes : Gloire d'Or, Nuit Royale, Jardin d'Émeraude, Aube de Pâques).",
+        "Chaque colonne de groupe reçoit automatiquement une couleur selon sa position.",
+      ],
+    },
+    {
       id: "adm-3",
       title: "Enregistrer les participants (nom, prénom, WhatsApp)",
       detail:
@@ -160,7 +171,7 @@ export const adminTab: GuideTab = {
         "Filtres par catégorie pour contrôler la banque avant une campagne.",
         "« Active / Désactivée » : retire ou remet une question dans le jeu, sans la supprimer.",
         "Formulaire d'ajout : catégorie, référence biblique, question, 4 propositions, bonne réponse, explication, image facultative.",
-        "Les questions servies ne reviennent jamais pour un même participant ; les propositions sont mélangées à chaque partie.",
+        "Les questions déjà posées à un participant ne reviennent jamais identiques dans un nouveau groupe : exclues tant que possible, sinon servies comme « révision » sous une nouvelle forme.",
         "Gardez au moins 105 questions actives pour couvrir un gros joueur (100 + 5 bonus).",
       ],
       note: "Une question en double est refusée : le texte exact ne peut pas être enregistré deux fois.",

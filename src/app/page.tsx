@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Brand } from "@/components/Brand";
+import { Brand, LogoImage } from "@/components/Brand";
 import { AuthorCard } from "@/components/AuthorCredit";
 import { JoinForm } from "@/components/home/JoinForm";
 import { AUTHOR, RULES, TRIBE_NAMES, type AmountGroup } from "@/lib/constants";
@@ -94,7 +94,12 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-tr from-night-950 via-night-950/85 to-night-900/40" />
           <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:p-14">
             <div className="animate-fade-up">
-              <span className="chip">Jeu biblique Vino-Esvi</span>
+              <div className="animate-float">
+                <LogoImage size={92} />
+              </div>
+              <div className="mt-4">
+                <span className="chip">Jeu biblique Vino-Esvi</span>
+              </div>
               <h1 className="mt-5 font-display text-3xl leading-[1.1] font-semibold text-gold-100 glow-gold sm:text-5xl lg:text-[3.4rem]">
                 Combien puis-je remporter
                 <span className="mt-2 block gold-text">pour Jésus Christ ?</span>
@@ -315,9 +320,9 @@ export default async function HomePage() {
             <div>
               <span className="chip">Vie nouvelle · Espérance vivante</span>
               <blockquote className="mt-5 font-display text-xl leading-relaxed text-gold-100 sm:text-2xl">
-                « Que tout ce qui respire loue l&apos;Éternel ! »
+                « Béni soit Dieu, le Père de notre Seigneur Jésus-Christ ! »
                 <footer className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-300/70">
-                  Psaume 150:6
+                  1 Pierre 1:3 — devise du jeu
                 </footer>
               </blockquote>
               <div className="divider-gold my-6" />
