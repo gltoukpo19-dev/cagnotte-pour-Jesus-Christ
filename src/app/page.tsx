@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Brand, LogoImage } from "@/components/Brand";
 import { AuthorCard } from "@/components/AuthorCredit";
@@ -83,12 +82,10 @@ export default async function HomePage() {
       {/* HERO */}
       <section className="relative mx-auto w-full max-w-7xl px-5 pb-14 pt-4 sm:px-8">
         <div className="panel panel-gold relative overflow-hidden">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/images/hero-glory.jpg"
             alt="Lumière dorée de la gloire de Dieu sur un parchemin ancien"
-            width={1600}
-            height={900}
-            priority
             className="absolute inset-0 h-full w-full object-cover opacity-45"
           />
           <div className="absolute inset-0 bg-gradient-to-tr from-night-950 via-night-950/85 to-night-900/40" />

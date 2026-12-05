@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 /** Icône SVG de secours (petites tailles, favicon). */
@@ -44,13 +43,15 @@ export function LogoImage({
   size?: number;
   rounded?: boolean;
 }) {
+  // <img> direct (et non next/image) : le logo étant statique dans /public,
+  // il se charge sans passer par l'optimiseur /_next/image.
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src="/images/logo-vino-esvi.png"
       alt="Logo Vino-Esvi — chapelet et croix, 1 Pierre 1:3"
       width={size}
       height={size}
-      priority
       className={`shrink-0 object-cover ${
         rounded ? "rounded-full ring-1 ring-gold-400/40" : ""
       } drop-shadow-[0_0_16px_rgba(237,192,99,0.35)]`}

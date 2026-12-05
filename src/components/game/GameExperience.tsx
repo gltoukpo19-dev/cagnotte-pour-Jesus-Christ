@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type {
@@ -760,12 +759,12 @@ function PlayScreen({
         <div className="px-4 py-5 sm:px-6">
           {question.imageUrl && (
             <div className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-gold-400/25">
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src={question.imageUrl}
                 alt="Scène biblique symbolique à identifier"
-                fill
-                sizes="(max-width: 1024px) 100vw, 640px"
-                className="object-cover"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-night-950/70 via-transparent to-transparent" />
               <span className="absolute bottom-2 left-3 rounded-full bg-night-950/80 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.15em] text-gold-200">
