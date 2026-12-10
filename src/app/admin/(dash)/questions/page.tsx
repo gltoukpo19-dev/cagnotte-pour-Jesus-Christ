@@ -136,10 +136,22 @@ export default async function AdminQuestionsPage({
                     </span>
                   </td>
                   <td className="max-w-md px-4 py-2.5">
-                    <p className="text-gold-100/85">{question.prompt}</p>
-                    <p className="mt-1 text-[0.62rem] text-gold-200/40">
-                      {question.explanation}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      {question.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={question.imageUrl}
+                          alt=""
+                          className="h-14 w-14 shrink-0 rounded-lg border border-gold-400/25 object-cover"
+                        />
+                      )}
+                      <div>
+                        <p className="text-gold-100/85">{question.prompt}</p>
+                        <p className="mt-1 text-[0.62rem] text-gold-200/40">
+                          {question.explanation}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="max-w-[200px] px-4 py-2.5 text-emerald-200/85">
                     {question.options[question.correctIndex]}

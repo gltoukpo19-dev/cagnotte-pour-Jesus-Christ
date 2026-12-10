@@ -117,7 +117,9 @@ Tableau de bord → **« Ouvrir de nouvelles parties »** → **« Remettre les 
 | Changement de groupe | **3 essais maximum par groupe** ; une 4ᵉ tentative dans ce montant est refusée et propose de choisir un autre groupe. Tout 4ᵉ essai déjà enregistré est **annulé automatiquement** au démarrage (partie supprimée, essai non décompté) et le participant en est informé |
 | Bonne / mauvaise réponse | **stable** (jamais augmentée) / −1 000 F |
 | Grâce | 7 bonnes réponses consécutives = 2 erreurs sans perte, **uniquement aux essais 10, 11 et 12** |
-| Bilan de fin de campagne | Affiché à la date de fin selon les essais joués : 12 essais → moyenne des 3 montants les plus élevés ; 10–11 → moyenne −50 % ; 8–9 → −55 % ; 6–7 → −60 % ; 4–5 → −65 % ; 2–3 → −70 % ; 1 seul → montant −75 % |
+| Bilan de fin de campagne | Par groupe : si le meilleur essai (des 3) a des erreurs ≥ seuil (100 000→50, 75 000→37, 50 000→25, 25 000→12) ⇒ moyenne des 3 essais du groupe (manquants = 0), sinon meilleur montant. Total des groupes × palier d'essais : 12 tribus = ×100 % + félicitations & cantiques ; 10–11 = ×40 % ; 8–9 = ×35 % ; 6–7 = ×32 % ; 4–5 = ×30 % ; 2–3 = ×25 % ; 1 seul = 0 |
+| Rappel WhatsApp | Après campagne, l'admin envoie aux participants < 12 essais le message d'interpellation spirituelle (Proverbes 9:10) via un lien wa.me généré dans le tableau de bord |
+| Image des questions | Admin → Banque de questions → catégorie « Image à identifier » → envoyer un fichier (embarqué en data-URI, affiché partout) ou coller une URL |
 | Questions bonus | **5 questions bonus incluses d'office** dans chaque partie (25→30, 50→55, 75→80, 100→105) |
 | Anti-répétition | Une question déjà posée à un participant ne revient **jamais identique** dans un nouveau groupe : exclue tant que possible, sinon servie comme « 🔁 révision » (nouvelle forme, propositions remélangées) |
 | Logo | **Crucifix en SVG inline** (`src/components/CrucifixLogo.tsx`) : aucun fichier externe, rendu garanti partout. Fond du héros en SVG (`HeroGlow`), images des questions embarquées en data-URI (`src/lib/question-pools/images.ts`) |

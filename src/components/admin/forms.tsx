@@ -9,6 +9,7 @@ import {
   updateParticipantAction,
   type ActionState,
 } from "@/app/admin/actions";
+import { REMINDER_MESSAGE } from "@/lib/constants";
 
 function Feedback({ state }: { state: ActionState }) {
   if (!state) return null;
@@ -234,14 +235,32 @@ export function QuestionForm() {
         </div>
         <div>
           <label htmlFor="imageUrl" className="label">
-            Image (URL, optionnel)
+            Image — coller une URL (optionnel)
           </label>
           <input
             id="imageUrl"
             name="imageUrl"
-            placeholder="/images/…"
+            placeholder="https://… ou data:image/…"
             className="field"
           />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="imageFile" className="label">
+            Image — ou envoyer un fichier (recommandé pour « image à identifier »)
+          </label>
+          <input
+            id="imageFile"
+            name="imageFile"
+            type="file"
+            accept="image/*"
+            className="field !py-2 file:mr-3 file:rounded-full file:border-0 file:bg-gold-400/20 file:px-3 file:py-1 file:text-[0.7rem] file:font-bold file:text-gold-100"
+          />
+          <p className="mt-1 text-[0.62rem] leading-relaxed text-gold-200/50">
+            Le fichier est automatiquement réduit (768 px, WebP) puis <strong>embarqué
+            dans la question</strong> : l&apos;image s&apos;affichera partout, sans
+            dépendre du dossier /public. 8 Mo max. Aucun personnage : uniquement des
+            scènes/symboles bibliques.
+          </p>
         </div>
       </div>
       <div>
@@ -442,5 +461,27 @@ export function LinkActions({
         {token}
       </span>
     </div>
+  );
+}
+
+export function ReminderLink({
+  whatsapp,
+  name,
+}: {
+  whatsapp: string;
+  name: string;
+}) {
+  const digits = whatsapp.replace(/\D/g, "");
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(REMINDER_MESSAGE)}`;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`Envoyer le message de rappel et d'interpellation spirituelle à ${name}`}
+      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-[0.7rem] font-bold text-emerald-100 transition hover:bg-emerald-500/25"
+    >
+      Rappel WhatsApp ↗
+    </a>
   );
 }

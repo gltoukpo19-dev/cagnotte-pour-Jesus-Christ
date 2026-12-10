@@ -530,13 +530,15 @@ async function buildReportIfEnded(
 ): Promise<CampaignReport | null> {
   if (campaignActive) return null;
   const rows = await db
-    .select({ pot: games.pot })
+    .select({
+      groupAmount: games.groupAmount,
+      pot: games.pot,
+      wrongCount: games.wrongCount,
+    })
     .from(games)
     .where(eq(games.participantId, participantId));
-  return buildCampaignReport(
-    attemptsUsed,
-    rows.map((row) => row.pot),
-  );
+  const groups = await getConfiguredGroups();
+  return buildCampaignReport(rows, groups, attemptsUsed, RULES.maxAttempts);
 }
 
 export async function getPlayState(token: string): Promise<PlayState> {

@@ -216,76 +216,134 @@ export function applyBestAdjustment(
 /* Bilan affiché à la date de fin de la campagne                       */
 /* ------------------------------------------------------------------ */
 
-export type CampaignReport = {
-  attemptsUsed: number;
+export type GroupReport = {
   amount: number;
   label: string;
-  detail: string;
+  attempts: number;
+  bestPot: number;
+  bestErrors: number;
+  threshold: number;
+  /** valeur retenue pour ce groupe (meilleur montant, ou moyenne des 3 essais si seuil atteint) */
+  value: number;
+  averaged: boolean;
 };
 
+export type CampaignReport = {
+  attemptsUsed: number;
+  limit: number;
+  amount: number;
+  totalRaw: number;
+  multiplier: number;
+  tierLabel: string;
+  label: string;
+  detail: string;
+  groups: GroupReport[];
+  /** 12 essais atteints : félicitations + cantiques de joie */
+  completed12: boolean;
+};
+
+/** Seuils d'erreurs du meilleur essai (parmi les 3) déclenchant la moyenne du groupe. */
+export const GROUP_ERROR_THRESHOLDS: Record<number, number> = {
+  100000: 50,
+  75000: 37,
+  50000: 25,
+  25000: 12,
+};
+
+/** Seuil pour un groupe : seuil fixe pour les 4 montants classiques, sinon ~45 % des questions. */
+export function errorThresholdFor(amount: number, totalQuestions: number): number {
+  return GROUP_ERROR_THRESHOLDS[amount] ?? Math.max(1, Math.round(totalQuestions * 0.45));
+}
+
+/** Multiplicateur du palier selon le nombre d'essais à la date de fin. */
+export function campaignTierMultiplier(attemptsUsed: number, limit: number): { multiplier: number; label: string } {
+  if (attemptsUsed >= limit) return { multiplier: 1, label: "12 essais (12 tribus) atteints : montant validé sans réduction" };
+  if (attemptsUsed >= 10) return { multiplier: 0.4, label: "Essais 10–11 : montant diminué de 60 %" };
+  if (attemptsUsed >= 8) return { multiplier: 0.35, label: "Essais 8–9 : montant diminué de 65 %" };
+  if (attemptsUsed >= 6) return { multiplier: 0.32, label: "Essais 6–7 : montant diminué de 68 %" };
+  if (attemptsUsed >= 4) return { multiplier: 0.3, label: "Essais 4–5 : montant diminué de 70 %" };
+  if (attemptsUsed >= 2) return { multiplier: 0.25, label: "Essais 2–3 : montant diminué de 75 %" };
+  return { multiplier: 0, label: "1 seul essai : montant affiché = 0" };
+}
+
+type ReportGame = { groupAmount: number; pot: number; wrongCount: number };
+
 /**
- * Règles du bilan de fin de campagne, selon le nombre d'essais atteints
- * à la date de fin :
- * - 12 essais : moyenne des 3 montants les plus élevés (sans réduction)
- * - 10-11 : moyenne des montants −50 %
- * - 8-9   : moyenne −55 %
- * - 6-7   : moyenne −60 %
- * - 4-5   : moyenne −65 %
- * - 2-3   : moyenne −70 %
- * - 1 seul : le montant, réduit de 75 %
+ * Bilan de fin de campagne, par groupe de montant :
+ * - meilleur essai du groupe = partie au plus haut montant ;
+ * - si ses erreurs >= seuil du groupe → valeur du groupe = moyenne des 3 essais
+ *   (essais manquants comptés comme 0) ;
+ * - sinon → valeur = meilleur montant du groupe ;
+ * - total = somme des valeurs des groupes, puis réduction selon le palier
+ *   d'essais atteints (12 tribus = sans réduction + félicitations).
  */
 export function buildCampaignReport(
+  games: ReportGame[],
+  amountGroups: AmountGroup[],
   attemptsUsed: number,
-  pots: number[],
+  limit: number,
 ): CampaignReport {
-  const sorted = [...pots].sort((a, b) => b - a);
-  const avg = pots.length
-    ? pots.reduce((sum, value) => sum + value, 0) / pots.length
-    : 0;
+  const groups: GroupReport[] = amountGroups.map((group) => {
+    const inGroup = games.filter((g) => g.groupAmount === group.amount);
+    const attempts = inGroup.length;
+    const best = inGroup.reduce((max, g) => (g.pot > (max?.pot ?? -1) ? g : max), undefined as ReportGame | undefined);
+    const bestPot = best?.pot ?? 0;
+    const bestErrors = best?.wrongCount ?? 0;
+    const threshold = errorThresholdFor(group.amount, group.total);
+    const averaged = attempts > 0 && bestErrors >= threshold;
+    // moyenne des 3 essais, essais manquants = 0
+    const sumPots = inGroup.reduce((sum, g) => sum + g.pot, 0);
+    const value = averaged ? sumPots / 3 : bestPot;
+    return {
+      amount: group.amount,
+      label: group.label,
+      attempts,
+      bestPot,
+      bestErrors,
+      threshold,
+      value: Math.floor(value),
+      averaged,
+    };
+  });
 
-  if (attemptsUsed >= 12) {
-    const top = sorted.slice(0, 3);
-    const topAvg = top.length
-      ? top.reduce((sum, value) => sum + value, 0) / top.length
-      : 0;
-    return {
-      attemptsUsed,
-      amount: Math.floor(topAvg),
-      label: "Moyenne des 3 montants les plus élevés remportés",
-      detail: `12 essais atteints à la date de fin de la campagne. Les 3 plus hauts montants : ${top.join(", ")} F → moyenne affichée sans réduction.`,
-    };
-  }
-  if (attemptsUsed <= 1) {
-    const only = sorted[0] ?? 0;
-    return {
-      attemptsUsed,
-      amount: Math.floor(only * 0.25),
-      label: "Montant du 1er essai, réduit de 75 %",
-      detail: `Un seul essai joué à la date de fin : ${only} F × 25 %.`,
-    };
-  }
-  const tiers: Array<[number, number, number]> = [
-    [10, 11, 0.5],
-    [8, 9, 0.55],
-    [6, 7, 0.6],
-    [4, 5, 0.65],
-    [2, 3, 0.7],
-  ];
-  const tier =
-    tiers.find(([min, max]) => attemptsUsed >= min && attemptsUsed <= max) ??
-    [0, 0, 0];
-  const reduce = tier[2];
+  const totalRaw = groups.reduce((sum, g) => sum + g.value, 0);
+  const tier = campaignTierMultiplier(attemptsUsed, limit);
+  const amount = Math.floor(totalRaw * tier.multiplier);
+  const completed12 = attemptsUsed >= limit;
+
   return {
     attemptsUsed,
-    amount: Math.floor(avg * (1 - reduce)),
-    label: `Moyenne des montants remportés, réduite de ${Math.round(reduce * 100)} %`,
-    detail: `${attemptsUsed} essais à la date de fin de la campagne (palier ${tier[0]}–${tier[1]}). Moyenne des montants : ${Math.floor(avg)} F × ${Math.round((1 - reduce) * 100)} %.`,
+    limit,
+    amount,
+    totalRaw: Math.floor(totalRaw),
+    multiplier: tier.multiplier,
+    tierLabel: tier.label,
+    label: completed12
+      ? "Montant à remporter — 12 tribus parcourues !"
+      : "Bilan de fin de campagne",
+    detail: `${attemptsUsed}/${limit} essais joués à la date de fin. Total des groupes : ${Math.floor(totalRaw)} F × ${Math.round(tier.multiplier * 100)} % (${tier.label}).`,
+    groups,
+    completed12,
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Grâce des 7 bonnes réponses : essais 10, 11 et 12 UNIQUEMENT       */
-/* ------------------------------------------------------------------ */
+/** Cantiques de joie affichés quand les 12 tribus sont atteintes. */
+export const JOY_SONGS = [
+  "Psaume 150 — « Que tout ce qui respire loue l'Éternel ! »",
+  "Psaume 95 — « Chantez à l'Éternel un cantique nouveau. »",
+  "Psaume 100 — « Faites retentir son louange dans toute la terre. »",
+  "Psaume 33 — « Que notre secours soit dans le nom de l'Éternel. »",
+  "Psaume 118:24 — « Voici le jour que l'Éternel a fait : réjouissons-nous ! »",
+];
+
+/** Message WhatsApp de rappel après campagne pour les participants n'ayant pas atteint les 12 essais. */
+export const REMINDER_MESSAGE = `Cher participant,
+Le Dieu que tu recherches, auprès de qui tu réclames le succès, la délivrance et les bénédictions, t'a pourtant présenté les douze tribus. Mais toi, as-tu pris le temps de considérer ces douze tribus en accomplissant les douze essais qui t'étaient proposés ?
+Tu as eu l'occasion de parcourir ce chemin de connaissance, de réflexion et de sagesse, mais tu n'es pas allé jusqu'au bout de cette expérience.
+Souviens-toi de cette parole : « La crainte de l'Éternel est le commencement de la sagesse. » (Proverbes 9:10)
+Ne recherchons pas seulement les bénédictions de Dieu, recherchons également la connaissance de sa Parole, car c'est en elle que nous grandissons dans la foi, la sagesse et le discernement.
+Que cette interpellation soit pour toi une invitation à aller plus loin dans ta marche avec Dieu.
+VINO-ESVI – Vie Nouvelle, Espérance Vivante.`;
 
 export const GRACE_ATTEMPT_MIN = 10;
 export const GRACE_ATTEMPT_MAX = 12;

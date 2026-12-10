@@ -16,6 +16,7 @@ import {
 import { normalizeWhatsapp } from "@/lib/format";
 import { generateParticipantToken } from "@/lib/tokens";
 import { nextThemeIndex, THEMES } from "@/lib/themes";
+import sharp from "sharp";
 
 export type ActionState = { error?: string; success?: string } | null;
 
@@ -307,7 +308,28 @@ export async function createQuestionAction(
   const reference = String(formData.get("reference") ?? "").trim();
   const prompt = String(formData.get("prompt") ?? "").trim();
   const explanation = String(formData.get("explanation") ?? "").trim();
-  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+  let imageUrl = String(formData.get("imageUrl") ?? "").trim();
+  // Upload d'un fichier image (catégorie « image à identifier ») : l'image est
+  // embarquée en data-URI, donc affichée partout sans dépendre de /public.
+  const imageFile = formData.get("imageFile");
+  if (imageFile instanceof File && imageFile.size > 0) {
+    if (!imageFile.type.startsWith("image/")) {
+      return { error: "Le fichier doit être une image (png, jpg, webp…)." };
+    }
+    if (imageFile.size > 8 * 1024 * 1024) {
+      return { error: "Image trop lourde (8 Mo maximum)." };
+    }
+    try {
+      const buffer = Buffer.from(await imageFile.arrayBuffer());
+      const optimized = await sharp(buffer)
+        .resize(768, null, { withoutEnlargement: true })
+        .webp({ quality: 72 })
+        .toBuffer();
+      imageUrl = `data:image/webp;base64,${optimized.toString("base64")}`;
+    } catch {
+      return { error: "Image illisible : choisissez un fichier image valide." };
+    }
+  }
   const correctIndex = Number(formData.get("correctIndex") ?? 0);
   const options = [0, 1, 2, 3].map((index) =>
     String(formData.get(`option${index}`) ?? "").trim(),

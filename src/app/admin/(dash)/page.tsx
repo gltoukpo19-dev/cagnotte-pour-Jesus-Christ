@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, eq, ilike, isNotNull, or } from "drizzle-orm";
 import { db } from "@/db";
 import { gameQuestions, games, participants, questions } from "@/db/schema";
-import { CampaignForm, ConfirmButton, CreateParticipantForm, LinkActions } from "@/components/admin/forms";
+import { CampaignForm, ConfirmButton, CreateParticipantForm, LinkActions, ReminderLink } from "@/components/admin/forms";
 import { newCampaignAction, resetParticipantAction } from "../actions";
 import {
   RULES,
@@ -448,8 +448,10 @@ export default async function AdminDashboardPage({
                         const playerGames = gamesByParticipant.get(participant.id) ?? [];
                         if (!campaignEnded) return <span className="text-gold-200/35">—</span>;
                         const report = buildCampaignReport(
+                          playerGames,
+                          configuredGroups,
                           participant.attemptsUsed,
-                          playerGames.map((g) => g.pot),
+                          settings.attemptsLimit,
                         );
                         return (
                           <div>
@@ -516,6 +518,56 @@ export default async function AdminDashboardPage({
           </table>
         </div>
       </section>
+
+      {campaignEnded && (
+        <section className="panel panel-gold rounded-3xl p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg text-gold-100">
+                📨 Rappel WhatsApp — participants n&apos;ayant pas atteint les 12 tribus
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-gold-100/60">
+                Après la campagne, envoyez par un nouveau lien WhatsApp le message
+                de rappel et d&apos;interpellation spirituelle (Proverbes 9:10) à
+                chaque participant dont les essais sont inférieurs à{" "}
+                {settings.attemptsLimit}.
+              </p>
+            </div>
+            <span className="chip">
+              {
+                participantRows.filter(
+                  (p) => p.attemptsUsed < settings.attemptsLimit,
+                ).length
+              }{" "}
+              participant(s)
+            </span>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {participantRows
+              .filter((p) => p.attemptsUsed < settings.attemptsLimit)
+              .map((p) => (
+                <li
+                  key={p.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold-400/12 bg-night-950/40 px-3 py-2"
+                >
+                  <div className="text-xs text-gold-100/75">
+                    <strong className="text-gold-100">
+                      {p.lastName} {p.firstName}
+                    </strong>{" "}
+                    · {p.whatsapp} ·{" "}
+                    <span className="text-gold-200/55">
+                      {p.attemptsUsed}/{settings.attemptsLimit} essais
+                    </span>
+                  </div>
+                  <ReminderLink
+                    whatsapp={p.whatsapp}
+                    name={`${p.firstName} ${p.lastName}`}
+                  />
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
 
       <section className="panel rounded-3xl p-5">
         <div className="flex items-center justify-between">

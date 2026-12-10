@@ -9,7 +9,7 @@ import type {
   QuestionView,
 } from "@/lib/game-engine";
 import type { AmountGroup, CampaignReport, GroupProgress } from "@/lib/constants";
-import { AUTHOR, RULES, TRIBE_NAMES } from "@/lib/constants";
+import { AUTHOR, JOY_SONGS, RULES, TRIBE_NAMES } from "@/lib/constants";
 import { formatDate, formatDateTime, formatFcfa, initials } from "@/lib/format";
 import { Brand, BrandMark } from "@/components/Brand";
 import {
@@ -500,6 +500,78 @@ function CampaignReportScreen({
           <p className="rounded-xl border border-gold-400/20 bg-night-950/50 px-4 py-3 text-xs leading-relaxed text-gold-100/75">
             {report.detail}
           </p>
+
+          {report.completed12 && (
+            <div className="rounded-2xl border border-gold-300/50 bg-gradient-to-br from-gold-400/20 via-royal-700/25 to-night-950/60 p-4 text-center">
+              <p className="text-2xl" aria-hidden="true">
+                🎺 🎶 🕊️
+              </p>
+              <p className="mt-2 font-display text-lg text-gold-100">
+                Félicitations ! Les 12 tribus sont parcourues.
+              </p>
+              <p className="mt-1 text-xs text-gold-100/70">
+                « Louez l&apos;Éternel, car il est bon ! » — Cantiques de joie :
+              </p>
+              <ul className="mt-2 space-y-1 text-left text-[0.7rem] text-gold-100/70">
+                {JOY_SONGS.map((song) => (
+                  <li key={song} className="flex gap-2">
+                    <span className="text-gold-300">🎵</span>
+                    <span>{song}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div>
+            <p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-gold-200/55">
+              Détail par groupe de montant
+            </p>
+            <div className="scroll-area mt-2 overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left text-[0.7rem]">
+                <thead className="text-[0.55rem] uppercase tracking-[0.1em] text-gold-200/45">
+                  <tr>
+                    <th className="py-1.5 pr-2">Groupe</th>
+                    <th className="py-1.5 pr-2">Essais</th>
+                    <th className="py-1.5 pr-2">Meilleur</th>
+                    <th className="py-1.5 pr-2">Erreurs (meilleur)</th>
+                    <th className="py-1.5 pr-2">Seuil</th>
+                    <th className="py-1.5">Valeur retenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.groups.map((group) => (
+                    <tr
+                      key={group.amount}
+                      className="border-t border-gold-400/10 text-gold-100/75"
+                    >
+                      <td className="py-1.5 pr-2 font-semibold text-gold-100">
+                        {group.label}
+                      </td>
+                      <td className="py-1.5 pr-2">{group.attempts}/3</td>
+                      <td className="py-1.5 pr-2">{formatFcfa(group.bestPot)}</td>
+                      <td className="py-1.5 pr-2">
+                        {group.bestErrors}
+                        {group.averaged && (
+                          <span className="ml-1 text-amber-200">(≥ seuil → moyenne)</span>
+                        )}
+                      </td>
+                      <td className="py-1.5 pr-2">≥ {group.threshold}</td>
+                      <td className="py-1.5 font-semibold text-gold-100">
+                        {formatFcfa(group.value)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-1 text-[0.62rem] text-gold-200/50">
+              Total des groupes : {formatFcfa(report.totalRaw)} ×{" "}
+              {Math.round(report.multiplier * 100)} % ={" "}
+              <strong className="text-gold-100">{formatFcfa(report.amount)}</strong>
+            </p>
+          </div>
+
           {endsAt && (
             <p className="text-[0.68rem] text-gold-200/55">
               Campagne clôturée le {formatDate(endsAt)}. L&apos;administrateur
