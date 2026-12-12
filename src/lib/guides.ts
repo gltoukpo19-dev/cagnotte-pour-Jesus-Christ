@@ -172,7 +172,7 @@ export const adminTab: GuideTab = {
         "« Active / Désactivée » : retire ou remet une question dans le jeu, sans la supprimer.",
         "Formulaire d'ajout : catégorie, référence biblique, question, 4 propositions, bonne réponse, explication.",
         "Image à identifier : choisissez la catégorie « Image à identifier », puis ENVOYEZ le fichier image (bouton « fichier », 8 Mo max) ou collez une URL. L'image est automatiquement embarquée dans la question (aperçu visible dans le tableau) : elle s'affiche partout, sans dépendre de /public. Aucun personnage : scènes/symboles uniquement.",
-        "Les questions déjà posées à un participant ne reviennent jamais identiques dans un nouveau groupe : exclues tant que possible, sinon servies comme « révision » sous une nouvelle forme.",
+        "Cycle 1 : tant qu'une question inédite existe pour le participant, seules des questions jamais vues sont servies. Cycle 2+ (banque épuisée pour lui) : reformulations renouvelées (amorces différentes, réponses remélangées), même bonne réponse ; jamais deux fois la même question dans une même partie.",
         "Gardez au moins 105 questions actives pour couvrir un gros joueur (100 + 5 bonus).",
       ],
       note: "Une question en double est refusée : le texte exact ne peut pas être enregistré deux fois.",

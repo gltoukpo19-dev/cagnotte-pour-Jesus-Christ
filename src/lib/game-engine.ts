@@ -87,6 +87,8 @@ export type QuestionView = {
   prompt: string;
   /** true si le thème a déjà été posé à ce participant (servi en révision). */
   reused: boolean;
+  /** numéro de la reformulation (0 = première présentation). */
+  variantIndex: number;
   reference: string;
   imageUrl: string | null;
   options: string[];
@@ -375,16 +377,31 @@ async function pickQuestion(participantId: number, gameId: number, position: num
   const levelOrder =
     DIFFICULTY_BY_ATTEMPT[Math.min(attemptInGroup, 3)] ?? DIFFICULTY_BY_ATTEMPT[3];
 
-  const fresh = new Set(servedBefore.map((row) => row.questionId));
+  // Suivi individuel : combien de fois chaque question a déjà été servie
+  // à ce participant (toutes campagnes/groupes confondues).
+  const servedCounts = new Map<number, number>();
+  for (const row of servedBefore) {
+    servedCounts.set(row.questionId, (servedCounts.get(row.questionId) ?? 0) + 1);
+  }
+  const fresh = new Set(servedCounts.keys());
   const current = new Set(servedInGame.map((row) => row.questionId));
+
+  // CYCLE 1 : tant qu'il reste des questions inédites pour ce participant,
+  // seules des questions jamais vues sont servies (jamais de reformulation).
   const unseen = activeQuestions.filter((q) => !fresh.has(q.id) && !current.has(q.id));
 
   let pool = unseen;
+  let cycleReuse = false;
   if (pool.length === 0) {
-    // La banque est épuisée pour ce participant : on réutilise les plus
-    // anciennes questions, jamais deux fois dans la même partie.
+    // Toute la banque a été utilisée auprès de ce participant : NOUVEAU CYCLE.
+    // On ne réutilise que des questions non encore vues DANS CETTE PARTIE,
+    // en commençant par celles qui ont été le moins reformulées.
     pool = activeQuestions.filter((q) => !current.has(q.id));
     if (pool.length === 0) pool = activeQuestions;
+    cycleReuse = true;
+    pool = [...pool].sort(
+      (a, b) => (servedCounts.get(a.id) ?? 0) - (servedCounts.get(b.id) ?? 0),
+    );
   }
   if (pool.length === 0) {
     throw new GameRuleError(
@@ -418,11 +435,24 @@ async function pickQuestion(participantId: number, gameId: number, position: num
   if (!question) {
     throw new GameRuleError("NO_QUESTIONS", "Aucune question disponible.", 500);
   }
-  // Déjà posée à ce participant (dans un groupe précédent ou un autre essai) :
-  // on la marque « reused » pour la présenter sous une forme revue, jamais
-  // exactement identique (les propositions sont de toute façon remélangées).
-  const reused = fresh.has(question.id);
-  return { question, reused };
+  // Cycle 2+ : la question revient sous une reformulation différente selon le
+  // nombre de fois où elle a déjà été servie (fondement et bonne réponse
+  // conservés, formulation renouvelée, propositions remélangées).
+  const reused = cycleReuse || fresh.has(question.id);
+  const variantIndex = servedCounts.get(question.id) ?? 0;
+  return { question, reused, variantIndex };
+}
+
+/** Formulations de reprise : renouvelées à chaque cycle, même fondement biblique. */
+const VARIANT_FRAMES: Array<(prompt: string) => string> = [
+  (p) => `🔁 Reprise du thème sous une nouvelle forme — ${p}`,
+  (p) => `Approfondissons ce passage sous un autre angle : ${p}`,
+  (p) => `Nouveau regard sur ce récit biblique : ${p}`,
+  (p) => `Revenons sur cette vérité, formulée autrement : ${p}`,
+];
+
+export function variantPrompt(prompt: string, variantIndex: number): string {
+  return VARIANT_FRAMES[variantIndex % VARIANT_FRAMES.length](prompt);
 }
 
 async function buildQuestionView(
@@ -433,6 +463,7 @@ async function buildQuestionView(
   servedAt: Date,
   setting: Setting,
   reused = false,
+  variantIndex = 0,
 ): Promise<QuestionView> {
   const seconds = setting.questionSeconds || RULES.questionSeconds;
   const order = getShuffleOrder(game.id, gameQuestionId, question.options.length);
@@ -443,13 +474,11 @@ async function buildQuestionView(
     total: game.questionsTarget,
     category: question.category,
     categoryLabel: QUESTION_CATEGORY_LABELS[question.category] ?? "Question biblique",
-    // Jamais exactement la même façon : une question déjà posée dans un groupe
-    // précédent est servie comme « révision » sous une nouvelle présentation
-    // (propositions remélangées + amorce différente).
-    prompt: reused
-      ? `🔁 Révision du thème, sous une nouvelle forme — ${question.prompt}`
-      : question.prompt,
+    // Cycle 2+ : reformulation renouvelée (jamais exactement la même façon) ;
+    // propositions remélangées à chaque service en plus.
+    prompt: reused ? variantPrompt(question.prompt, variantIndex) : question.prompt,
     reused,
+    variantIndex,
     reference: question.reference,
     imageUrl: question.imageUrl,
     options: order.map((index) => question.options[index]),
@@ -500,7 +529,7 @@ async function serveNextQuestion(
       .then((rows) => Number(rows[0]?.total ?? 0))) + 1;
 
   const picked = await pickQuestion(participantId, game.id, position);
-  const { question, reused } = picked;
+  const { question, reused, variantIndex } = picked;
   const inserted = await db
     .insert(gameQuestions)
     .values({ gameId: game.id, questionId: question.id, position, servedAt: new Date() })
@@ -514,6 +543,7 @@ async function serveNextQuestion(
     new Date(row.servedAt),
     setting,
     reused,
+    variantIndex,
   );
   return { game, question: view };
 }

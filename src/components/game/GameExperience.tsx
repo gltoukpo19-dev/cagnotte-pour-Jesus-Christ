@@ -794,7 +794,7 @@ function PlayScreen({
                 className="chip !border-sky-300/40 !bg-sky-400/10 !text-[0.58rem] !text-sky-100"
                 title="Thème déjà abordé dans un essai précédent : présenté ici sous une nouvelle forme (jamais exactement identique)"
               >
-                🔁 révision — nouvelle forme
+                🔁 cycle {question.variantIndex + 1} — nouvelle forme
               </span>
             )}
             <span className="chip !text-[0.58rem]">
