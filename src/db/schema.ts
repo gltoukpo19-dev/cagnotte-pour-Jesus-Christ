@@ -125,8 +125,38 @@ export const gameQuestions = pgTable("game_questions", {
   potDelta: integer("pot_delta").notNull().default(0),
 });
 
+/**
+ * Transferts de récompenses effectués hors application (Ria, WU, MoneyGram…)
+ * et lien individuel généré pour chaque gagnant d'une campagne clôturée.
+ */
+export const rewardTransfers = pgTable("reward_transfers", {
+  id: serial("id").primaryKey(),
+  participantId: integer("participant_id")
+    .notNull()
+    .references(() => participants.id, { onDelete: "cascade" }),
+  campaignLabel: text("campaign_label").notNull(),
+  campaignStartedAt: timestamp("campaign_started_at", { withTimezone: true }),
+  campaignEndsAt: timestamp("campaign_ends_at", { withTimezone: true }),
+  /** Montant officiel de la campagne (snapshot, non ressaisi). */
+  amount: integer("amount").notNull(),
+  company: text("company").notNull(),
+  /** Nom du bénéficiaire exactement comme sur le transfert. */
+  beneficiaryName: text("beneficiary_name").notNull(),
+  /** Champs du transfert, selon la compagnie choisie. */
+  fields: jsonb("fields").$type<Record<string, string>>().notNull(),
+  /** Verset biblique personnalisé pour ce gagnant. */
+  personalVerse: text("personal_verse").notNull(),
+  token: text("token").notNull().unique(),
+  status: text("status").notNull().default("link_generated"), // link_generated | sent
+  linkSentAt: timestamp("link_sent_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export type Setting = typeof settings.$inferSelect;
 export type Participant = typeof participants.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Game = typeof games.$inferSelect;
 export type GameQuestion = typeof gameQuestions.$inferSelect;
+export type RewardTransfer = typeof rewardTransfers.$inferSelect;

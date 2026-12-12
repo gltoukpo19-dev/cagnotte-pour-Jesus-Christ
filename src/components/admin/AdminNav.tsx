@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 
 export function AdminNav({
   groups,
+  showRewards,
 }: {
   groups: { amount: number; short: string }[];
+  showRewards?: boolean;
 }) {
   const pathname = usePathname();
   const links = [
@@ -16,6 +18,7 @@ export function AdminNav({
       label: `${group.short} F`,
     })),
     { href: "/admin/questions", label: "Banque de questions" },
+    ...(showRewards ? [{ href: "/admin/recompenses", label: "🏆 Récompenses" }] : []),
     { href: "/admin/guide", label: "Procédures du jeu" },
   ];
 

@@ -7,7 +7,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { logoutAction } from "../actions";
 import { currentAdminSessionExpiry, isAdminAuthenticated } from "@/lib/admin-auth";
 import { formatDateTime } from "@/lib/format";
-import { getConfiguredGroups } from "@/lib/game-engine";
+import { getConfiguredGroups, loadSettings } from "@/lib/game-engine";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,12 @@ export default async function AdminDashboardLayout({
   }
   const sessionExpiry = await currentAdminSessionExpiry();
   const groups = await getConfiguredGroups();
+  // Le menu « Récompenses » n'apparaît qu'à la date de clôture de la campagne.
+  const settings = await loadSettings();
+  const campaignEnded = Boolean(
+    settings.campaignEndsAt &&
+      new Date(settings.campaignEndsAt).getTime() < Date.now(),
+  );
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-5 sm:px-6">
@@ -59,7 +65,10 @@ export default async function AdminDashboardLayout({
       </header>
 
       <div className="mt-4">
-        <AdminNav groups={groups.map((g) => ({ amount: g.amount, short: g.short }))} />
+        <AdminNav
+          groups={groups.map((g) => ({ amount: g.amount, short: g.short }))}
+          showRewards={campaignEnded}
+        />
       </div>
 
       <main className="mt-5">{children}</main>

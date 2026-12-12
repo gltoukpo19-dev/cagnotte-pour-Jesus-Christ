@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api
 Disallow: /play/
+Disallow: /recompense/

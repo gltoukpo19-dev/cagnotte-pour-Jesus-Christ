@@ -420,3 +420,14 @@ la clé de signature dérive du code PIN : avec les valeurs par défaut connues,
 une session pourrait être forgée sans voir le formulaire. Le serveur affiche
 un avertissement rouge dans ses logs au démarrage si ces variables manquent
 en production.
+
+---
+
+## 10. Distribution des récompenses (à la clôture de chaque campagne)
+
+À la date de clôture, un bouton **🏆 Récompenses** apparaît dans le menu admin.
+- **Liste automatique des gagnants** : participants ayant joué pendant la campagne et dont le montant officiel (bilan de fin de campagne) est > 0 — nom, prénom, WhatsApp, montant, statut. Aucun montant n'est ressaisi.
+- **Par gagnant** : choix de la compagnie (Western Union, MoneyGram, Ria, autre) → seuls les champs exigés par cette compagnie s'affichent (MTCN / Order Number / PIN Ria / code de retrait, expéditeur, montant, devise, pays d'envoi et de retrait) + nom du bénéficiaire exact.
+- **« 🔗 GÉNÉRER LE LIEN DE RÉCOMPENSE »** : enregistre le transfert, génère un **lien individuel unique** (`/recompense/<token>`), associé à la campagne clôturée, avec date ; boutons Copier + message WhatsApp préparé.
+- **« 📨 Transmission de la récompense »** : marque la récompense transmise.
+- **Fiche publique** `/recompense/<token>` (lien privé, 404 si token inconnu, jamais d'accès croisé) : campagne + dates, remerciements, verset du ministère (1 Pierre 1:3), **verset biblique personnalisé par gagnant**, montant, détails du transfert, instructions de retrait, mot pour la prochaine campagne. L'application ne fait aucun transfert d'argent.

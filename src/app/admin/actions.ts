@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { participants, questions, settings } from "@/db/schema";
+import { participants, questions, rewardTransfers, settings } from "@/db/schema";
 import {
   ADMIN_COOKIE,
   ADMIN_SESSION_MS,
@@ -16,6 +16,7 @@ import {
 import { normalizeWhatsapp } from "@/lib/format";
 import { generateParticipantToken } from "@/lib/tokens";
 import { nextThemeIndex, THEMES } from "@/lib/themes";
+import { getProvider } from "@/lib/rewards";
 import sharp from "sharp";
 
 export type ActionState = { error?: string; success?: string } | null;
@@ -379,4 +380,131 @@ export async function createQuestionAction(
 export async function latestParticipants(limit = 5) {
   await requireAdmin();
   return db.select().from(participants).orderBy(desc(participants.createdAt)).limit(limit);
+}
+
+/* ------------------------------------------------------------------ */
+/* Distribution des récompenses (campagne clôturée)                   */
+/* ------------------------------------------------------------------ */
+
+export type RewardActionState = {
+  error?: string;
+  success?: string;
+  token?: string;
+  url?: string;
+} | null;
+
+/**
+ * Génère (ou met à jour) le lien individuel de récompense d'un gagnant.
+ * Enregistre les infos du transfert, associe le lien au participant et à la
+ * campagne clôturée, et conserve le montant officiel de la campagne.
+ */
+export async function generateRewardLinkAction(
+  _prev: RewardActionState,
+  formData: FormData,
+): Promise<RewardActionState> {
+  await requireAdmin();
+  const participantId = Number(formData.get("participantId"));
+  if (!Number.isFinite(participantId)) return { error: "Participant introuvable." };
+
+  const company = String(formData.get("company") ?? "");
+  const provider = getProvider(company);
+  if (!provider) return { error: "Choisissez une compagnie de transfert." };
+
+  const beneficiaryName = String(formData.get("beneficiaryName") ?? "").trim();
+  if (beneficiaryName.length < 2) {
+    return { error: "Indiquez le nom du bénéficiaire exactement comme sur le transfert." };
+  }
+
+  let fields: Record<string, string> = {};
+  try {
+    fields = JSON.parse(String(formData.get("fieldsJson") ?? "{}")) as Record<string, string>;
+  } catch {
+    return { error: "Données du transfert invalides." };
+  }
+  for (const field of provider.fields) {
+    if (field.required && !String(fields[field.key] ?? "").trim()) {
+      return { error: `Champ requis pour ${provider.label} : ${field.label}.` };
+    }
+  }
+  // On ne garde que les champs prévus pour cette compagnie.
+  const cleanFields: Record<string, string> = {};
+  for (const field of provider.fields) {
+    const value = String(fields[field.key] ?? "").trim();
+    if (value) cleanFields[field.key] = value;
+  }
+
+  const personalVerse = String(formData.get("personalVerse") ?? "").trim();
+  if (personalVerse.length < 10) {
+    return { error: "Choisissez ou écrivez un verset personnalisé pour ce gagnant." };
+  }
+
+  const amount = Number(formData.get("amount"));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { error: "Montant de la campagne invalide." };
+  }
+
+  const [participant] = await db
+    .select()
+    .from(participants)
+    .where(eq(participants.id, participantId))
+    .limit(1);
+  if (!participant) return { error: "Participant introuvable." };
+
+  const setting = await db
+    .select()
+    .from(settings)
+    .where(eq(settings.id, 1))
+    .limit(1);
+  const campaign = setting[0];
+
+  const [existing] = await db
+    .select()
+    .from(rewardTransfers)
+    .where(eq(rewardTransfers.participantId, participantId))
+    .limit(1);
+  if (existing?.status === "sent") {
+    return { error: "La récompense a déjà été transmise : le lien est verrouillé." };
+  }
+
+  const token = existing?.token ?? generateParticipantToken();
+  const values = {
+    participantId,
+    campaignLabel: campaign?.campaignLabel ?? "Campagne Vino-Esvi",
+    campaignStartedAt: campaign?.campaignStartedAt ?? null,
+    campaignEndsAt: campaign?.campaignEndsAt ?? null,
+    amount,
+    company,
+    beneficiaryName,
+    fields: cleanFields,
+    personalVerse,
+    token,
+    status: "link_generated",
+  };
+
+  if (existing) {
+    await db
+      .update(rewardTransfers)
+      .set({ ...values, createdAt: existing.createdAt })
+      .where(eq(rewardTransfers.id, existing.id));
+  } else {
+    await db.insert(rewardTransfers).values(values);
+  }
+
+  revalidatePath("/admin/recompenses");
+  return {
+    success: `Lien de récompense généré pour ${participant.firstName} ${participant.lastName}.`,
+    token,
+  };
+}
+
+/** Marque la récompense comme transmise (bouton « Transmission de la récompense »). */
+export async function markRewardSentAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = Number(formData.get("transferId"));
+  if (!Number.isFinite(id)) return;
+  await db
+    .update(rewardTransfers)
+    .set({ status: "sent", linkSentAt: new Date() })
+    .where(eq(rewardTransfers.id, id));
+  revalidatePath("/admin/recompenses");
 }

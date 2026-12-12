@@ -132,3 +132,24 @@ export function ensureTables(): Promise<void> {
   }
   return bootstrapPromise;
 }
+
+// Table des récompenses (ajoutée après coup sur les bases existantes)
+DDL_STATEMENTS.push(
+  `CREATE TABLE IF NOT EXISTS reward_transfers (
+    id serial PRIMARY KEY,
+    participant_id integer NOT NULL REFERENCES participants (id) ON DELETE CASCADE,
+    campaign_label text NOT NULL,
+    campaign_started_at timestamptz,
+    campaign_ends_at timestamptz,
+    amount integer NOT NULL,
+    company text NOT NULL,
+    beneficiary_name text NOT NULL,
+    fields jsonb NOT NULL,
+    personal_verse text NOT NULL,
+    token text NOT NULL,
+    status text NOT NULL DEFAULT 'link_generated',
+    link_sent_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS reward_transfers_token_unique ON reward_transfers (token)`,
+);
